@@ -7,13 +7,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadingState = document.getElementById('loadingState');
     const resultContent = document.getElementById('resultContent');
     
+    const gaugeCircle = document.getElementById('gaugeCircle');
+    const gaugePercentage = document.getElementById('gaugePercentage');
     const riskBadge = document.getElementById('riskBadge');
     const resultTitle = document.getElementById('resultTitle');
-    const confidenceFill = document.getElementById('confidenceFill');
-    const confidenceScore = document.getElementById('confidenceScore');
-    const riskCategoryText = document.getElementById('riskCategoryText');
+    const reportDecision = document.getElementById('reportDecision');
 
-    // Demo Sample Data Generator (Typical High/Low Risk Profile)
+    // Circular SVG Circumference (2 * PI * 65) = ~408.4
+    const CIRCUMFERENCE = 408.4;
+
+    // Load Demo Profile Button
     sampleDataBtn.addEventListener('click', () => {
         const sampleProfiles = [
             {
@@ -22,15 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 RestingECG: "ST", ExerciseAngina: "Y", Oldpeak: 2.5, ST_Slope: "Flat"
             },
             {
-                Age: 41, Sex: "F", FastingBS: "0", RestingBP: 120,
+                Age: 42, Sex: "F", FastingBS: "0", RestingBP: 120,
                 Cholesterol: 210, MaxHR: 170, ChestPainType: "ATA",
                 RestingECG: "Normal", ExerciseAngina: "N", Oldpeak: 0.0, ST_Slope: "Up"
             }
         ];
         
-        // Pick random profile
         const sample = sampleProfiles[Math.floor(Math.random() * sampleProfiles.length)];
-        
         Object.keys(sample).forEach(key => {
             const input = document.getElementById(key);
             if (input) input.value = sample[key];
@@ -40,14 +41,11 @@ document.addEventListener('DOMContentLoaded', () => {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         
-        // Collect form data
         const formData = new FormData(form);
         const payload = {};
-        formData.forEach((value, key) => {
-            payload[key] = value;
-        });
+        formData.forEach((value, key) => { payload[key] = value; });
 
-        // UI State: Loading
+        // Switch to Loading State
         initialState.classList.add('hidden');
         resultContent.classList.add('hidden');
         loadingState.classList.remove('hidden');
@@ -56,9 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch('/api/predict', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
 
@@ -68,11 +64,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(data.message || (data.errors ? data.errors.join(', ') : 'Prediction failed'));
             }
 
-            // Update Results Card UI
+            // Render Results
             renderResult(data);
 
         } catch (error) {
-            alert(`Error: ${error.message}`);
+            alert(`Diagnostic Error: ${error.message}`);
             initialState.classList.remove('hidden');
         } finally {
             loadingState.classList.add('hidden');
@@ -81,28 +77,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function renderResult(data) {
-        const prob = data.probability;
-        const probPct = data.confidence_percentage;
-        const riskLevel = data.risk_level; // "High Risk", "Moderate Risk", "Low Risk"
+        const prob = data.probability; // e.g. 0.9542
+        const probPct = Math.round(prob * 100);
+        const riskLevel = data.risk_level;
 
-        // Set Badges & Colors
-        riskBadge.className = 'risk-badge';
-        confidenceFill.className = 'confidence-fill';
+        // Reset Gauge
+        gaugeCircle.style.strokeDashoffset = CIRCUMFERENCE;
 
+        // Animate SVG Gauge Arc
+        setTimeout(() => {
+            const offset = CIRCUMFERENCE - (prob * CIRCUMFERENCE);
+            gaugeCircle.style.strokeDashoffset = offset;
+        }, 100);
+
+        // Update Gauge Stroke & Badge Color Ambiance
+        riskBadge.className = 'ambient-badge';
+        
         if (data.prediction === 1) {
-            riskBadge.classList.add('risk-high');
-            confidenceFill.style.background = 'var(--risk-high)';
-            resultTitle.textContent = 'High Probability of Heart Disease';
+            if (prob >= 0.7) {
+                riskBadge.classList.add('badge-high');
+                gaugeCircle.style.stroke = 'var(--risk-high)';
+            } else {
+                riskBadge.classList.add('badge-mod');
+                gaugeCircle.style.stroke = 'var(--risk-mod)';
+            }
+            resultTitle.textContent = 'High Cardiac Risk Detected';
+            reportDecision.textContent = 'Positive (Heart Disease Risk)';
+            reportDecision.style.color = 'var(--risk-high)';
         } else {
-            riskBadge.classList.add('risk-low');
-            confidenceFill.style.background = 'var(--risk-low)';
-            resultTitle.textContent = 'No Heart Disease Detected';
+            riskBadge.classList.add('badge-low');
+            gaugeCircle.style.stroke = 'var(--risk-low)';
+            resultTitle.textContent = 'Low Cardiac Risk Detected';
+            reportDecision.textContent = 'Negative (Normal Biomarkers)';
+            reportDecision.style.color = 'var(--risk-low)';
         }
 
         riskBadge.textContent = riskLevel;
-        confidenceScore.textContent = probPct;
-        confidenceFill.style.width = probPct;
-        riskCategoryText.textContent = `${riskLevel} (${probPct} estimated probability)`;
+        gaugePercentage.textContent = `${probPct}%`;
 
         resultContent.classList.remove('hidden');
     }

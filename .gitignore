@@ -7,11 +7,10 @@ __pycache__/
 *$py.class
 *.so
 
-# Data & Models (Heavy binary or raw artifacts excluded from Git tracking if large, READMEs preserved)
+# Data & Models (Allow best_model.joblib for production web deployment)
 *.csv
 *.joblib
-*.pkl
-models/*.joblib
+!models/best_model.joblib
 !models/README.md
 !data/README.md
 
