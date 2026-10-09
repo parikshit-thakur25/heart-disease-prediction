@@ -1,0 +1,24 @@
+# Python / Virtual Environment
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Data & Models (Heavy binary or raw artifacts excluded from Git tracking if large, READMEs preserved)
+*.csv
+*.joblib
+*.pkl
+models/*.joblib
+!models/README.md
+!data/README.md
+
+# IDEs & System files
+.DS_Store
+.vscode/
+.idea/
+
+# Environment files
+.env
