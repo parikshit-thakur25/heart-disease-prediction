@@ -15,6 +15,8 @@ A complete, production-ready Machine Learning and Full-Stack Web Application for
 - 🔗 **Live Web Application**: [https://heart-disease-prediction-f37g.onrender.com](https://heart-disease-prediction-f37g.onrender.com)
 - 📂 **GitHub Source Code**: [https://github.com/parikshit-thakur25/heart-disease-prediction](https://github.com/parikshit-thakur25/heart-disease-prediction)
 
+![CardioVision AI Interface](docs/cardiovision-ui.png)
+
 ---
 
 ## 🚀 Key Features
