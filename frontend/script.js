@@ -24,9 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreBarFill = document.getElementById('scoreBarFill');
     const gaugePercentage = document.getElementById('gaugePercentage');
     const riskBadge = document.getElementById('riskBadge');
-    const resultTitle = document.getElementById('resultTitle');
-    const reportDecision = document.getElementById('reportDecision');
-    const reportModel = document.getElementById('reportModel');
     const riskFactorsList = document.getElementById('riskFactorsList');
 
     const engineNameBadge = document.getElementById('engineNameBadge');
@@ -195,25 +192,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (prob >= 0.7) {
                 riskBadge.classList.add('badge-high');
                 scoreBarFill.style.backgroundColor = 'var(--risk-high)';
-                resultTitle.textContent = 'Elevated cardiovascular risk indicators present.';
             } else {
                 riskBadge.classList.add('badge-mod');
                 scoreBarFill.style.backgroundColor = 'var(--risk-mod)';
-                resultTitle.textContent = 'Moderate cardiovascular risk indicators present.';
             }
-            reportDecision.textContent = 'Positive';
-            reportDecision.style.color = prob >= 0.7 ? 'var(--risk-high)' : 'var(--risk-mod)';
         } else {
             riskBadge.classList.add('badge-low');
             scoreBarFill.style.backgroundColor = 'var(--risk-low)';
-            resultTitle.textContent = 'Biomarkers within low-risk range.';
-            reportDecision.textContent = 'Negative';
-            reportDecision.style.color = 'var(--risk-low)';
         }
 
         riskBadge.textContent = riskLevel;
         gaugePercentage.textContent = `${probPct}%`;
-        reportModel.textContent = data.model_used || 'Calibrated ML Pipeline';
 
         const factors = (data.risk_factors || []).slice(0, 4);
         const maxImpact = Math.max(...factors.map((f) => Math.abs(f.impact)), 1);
