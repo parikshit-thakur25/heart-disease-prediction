@@ -1,19 +1,19 @@
 :root,
 [data-theme="light"] {
-    --bg-page: #f8fafc;
+    --bg-page: #eef2f7;
     --bg-surface: #ffffff;
-    --bg-subtle: #f1f5f9;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
+    --bg-subtle: #f8fafc;
+    --border: #cbd5e1;
+    --border-strong: #94a3b8;
 
     --text-main: #0f172a;
     --text-secondary: #334155;
-    --text-muted: #64748b;
+    --text-muted: #475569;
 
-    --accent: #2563eb;
-    --accent-hover: #1d4ed8;
-    --accent-soft: #dbeafe;
-    --accent-text: #1e40af;
+    --accent: #4338ca;
+    --accent-hover: #3730a3;
+    --accent-soft: #e0e7ff;
+    --accent-text: #312e81;
 
     --risk-high: #dc2626;
     --risk-high-soft: #fef2f2;

@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (a.x < 0 || a.x > width) a.vx *= -1;
                 if (a.y < 0 || a.y > height) a.vy *= -1;
 
-                ctx.fillStyle = isDark ? 'rgba(96, 165, 250, 0.45)' : 'rgba(37, 99, 235, 0.28)';
+                ctx.fillStyle = isDark ? 'rgba(96, 165, 250, 0.5)' : 'rgba(67, 56, 202, 0.55)';
                 ctx.beginPath();
                 ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
                 ctx.fill();
@@ -284,11 +284,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const dy = a.y - b.y;
                     const dist = Math.hypot(dx, dy);
                     if (dist < MAX_DIST) {
-                        const alpha = (1 - dist / MAX_DIST) * (isDark ? 0.24 : 0.14);
+                        const alpha = (1 - dist / MAX_DIST) * (isDark ? 0.25 : 0.32);
                         ctx.strokeStyle = isDark
                             ? `rgba(96, 165, 250, ${alpha.toFixed(3)})`
-                            : `rgba(37, 99, 235, ${alpha.toFixed(3)})`;
-                        ctx.lineWidth = 1;
+                            : `rgba(67, 56, 202, ${alpha.toFixed(3)})`;
+                        ctx.lineWidth = isDark ? 1 : 1.15;
                         ctx.beginPath();
                         ctx.moveTo(a.x, a.y);
                         ctx.lineTo(b.x, b.y);
