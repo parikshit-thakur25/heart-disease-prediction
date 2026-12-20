@@ -35,11 +35,11 @@
 }
 
 [data-theme="dark"] {
-    --bg-page: #0b1120;
-    --bg-surface: #111827;
-    --bg-subtle: #1e293b;
-    --border: #1e293b;
-    --border-strong: #334155;
+    --bg-page: #030508;
+    --bg-surface: rgba(13, 17, 24, 0.88);
+    --bg-subtle: rgba(22, 28, 38, 0.85);
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.25);
 
     --text-main: #f1f5f9;
     --text-secondary: #cbd5e1;
@@ -85,7 +85,18 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.bg-network-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
 .app-shell {
+    position: relative;
+    z-index: 1;
     max-width: 1160px;
     margin: 0 auto;
     display: flex;
