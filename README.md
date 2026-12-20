@@ -23,7 +23,7 @@ A complete, production-ready Machine Learning and Full-Stack Web Application for
 - **7 Machine Learning Classifiers Tuned & Calibrated**: Evaluated Logistic Regression, Extra Trees, HistGradientBoosting, Random Forest, Support Vector Machine (SVM), KNN, and Naive Bayes via 5-Fold Stratified `GridSearchCV`.
 - **High Diagnostic Accuracy**: Selected **Calibrated Extra Trees** achieving **88.59% Accuracy**, **91.18% Recall (Sensitivity)**, **89.86% F1-Score**, and **93.52% ROC-AUC** on the held-out test set.
 - **Explainable RESTful Flask Backend**: Provides `/api/predict` (with per-patient biomarker risk driver contributions) and `/api/model-info` for live metrics.
-- **Virtual Vitals Monitor & Deep Crimson UI**: Interactive dark glassmorphism dashboard featuring a simulated Lead II ECG waveform canvas, live vitals sync, SVG circular risk gauge, risk-driver breakdown bars, and session assessment history.
+- **Clean Clinical Web Interface**: Features a dedicated overview landing page with an animated network background, Light/Dark theme toggle, 11-biomarker diagnostic console, calibrated risk bar, and per-patient contributing factor breakdown.
 - **Automated Testing**: Comprehensive unit test suite built with `pytest` covering API endpoints, explainability output, and input validation.
 
 ---
@@ -50,16 +50,17 @@ The dataset combines clinical records from 5 heart disease datasets (918 total p
 
 ## 📈 Model Performance & Metrics Comparison
 
-Candidate algorithms were selected and compared using 5-Fold Stratified Cross-Validation:
+Candidate algorithms were tuned and compared using 5-Fold Stratified `GridSearchCV`:
 
 | Model Algorithm | CV Accuracy | CV Recall | CV F1-Score | CV ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: |
-| 🥇 **Support Vector Machine (Selected)** | **85.70%** | **90.16%** | **87.53%** | **91.48%** |
-| 🥈 Random Forest Classifier | 85.15% | 89.92% | 87.06% | 92.54% |
-| 🥉 Logistic Regression | 85.15% | 87.45% | 86.75% | 92.19% |
-| 4️⃣ K-Nearest Neighbors (KNN) | 84.20% | 87.94% | 86.05% | 88.53% |
-| 5️⃣ Gaussian Naive Bayes | 83.93% | 85.48% | 85.52% | 91.52% |
-| 6️⃣ Decision Tree Classifier | 81.06% | 83.26% | 83.01% | 85.48% |
+| 🥇 **Extra Trees (Selected + Calibrated)** | **85.56%** | **89.41%** | **87.32%** | **93.55%** |
+| 🥈 HistGradientBoosting | 86.11% | 89.41% | 87.74% | 93.10% |
+| 🥉 Random Forest Classifier | 86.11% | 90.16% | 87.84% | 93.06% |
+| 4️⃣ Logistic Regression | 85.83% | 88.92% | 87.47% | 92.77% |
+| 5️⃣ Support Vector Machine (SVM) | 86.24% | 91.14% | 88.09% | 92.60% |
+| 6️⃣ Gaussian Naive Bayes | 84.61% | 86.22% | 86.13% | 91.38% |
+| 7️⃣ K-Nearest Neighbors (KNN) | 83.25% | 85.47% | 84.97% | 90.16% |
 
 ---
 
@@ -75,16 +76,17 @@ heart-disease-prediction/
 │   ├── data_preprocessing.py  # ColumnTransformer & Train/Test split pipeline
 │   └── train_model.py          # Cross-Validation trainer & model serializer
 ├── models/
-│   ├── best_model.joblib       # Serialized best trained pipeline artifact
+│   ├── best_model.joblib       # Serialized calibrated pipeline artifact
+│   ├── model_metadata.json     # Tuned metrics & feature baselines
 │   └── README.md
 ├── backend/
 │   ├── app.py                  # Flask REST API server
 │   └── tests/
 │       └── test_api.py         # Pytest API unit tests
 ├── frontend/
-│   ├── index.html              # Modern responsive HTML5 UI
-│   ├── style.css               # Deep Crimson Cardiology glassmorphism CSS
-│   └── script.js               # Frontend Form & Fetch API controller
+│   ├── index.html              # Overview landing page & diagnostic console
+│   ├── style.css               # Light/Dark themes & responsive layout
+│   └── script.js               # Theme, network canvas & API controller
 ├── docs/
 │   └── model_card.md           # Model Card & ethical disclosure documentation
 ├── requirements.txt            # Python dependencies specification
