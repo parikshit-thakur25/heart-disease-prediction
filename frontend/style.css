@@ -81,7 +81,7 @@ body {
     color: var(--text-main);
     line-height: 1.5;
     min-height: 100vh;
-    padding: 1.5rem 1.25rem;
+    padding: 1rem 1.25rem;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -97,11 +97,11 @@ body {
 .app-shell {
     position: relative;
     z-index: 1;
-    max-width: 1160px;
+    max-width: 1120px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 /* Navigation Bar */
@@ -211,7 +211,7 @@ body {
 .hero-card {
     background: transparent;
     border: none;
-    padding: 3.5rem 1.5rem 2.5rem;
+    padding: 2rem 1rem 1.5rem;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -224,11 +224,11 @@ body {
     gap: 0.45rem;
     background: var(--accent-soft);
     color: var(--accent-text);
-    padding: 0.32rem 0.85rem;
+    padding: 0.28rem 0.8rem;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.9rem;
 }
 
 .status-dot {
@@ -239,42 +239,42 @@ body {
 }
 
 .hero-title {
-    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.18;
-    max-width: 700px;
-    margin-bottom: 1rem;
+    line-height: 1.16;
+    max-width: 660px;
+    margin-bottom: 0.75rem;
 }
 
 .hero-desc {
-    font-size: 1rem;
+    font-size: 0.96rem;
     color: var(--text-muted);
-    max-width: 620px;
-    margin-bottom: 1.75rem;
+    max-width: 560px;
+    margin-bottom: 1.35rem;
 }
 
 .hero-cta-row {
     display: flex;
-    gap: 0.75rem;
+    gap: 0.7rem;
     flex-wrap: wrap;
     justify-content: center;
-    margin-bottom: 2.25rem;
+    margin-bottom: 1.5rem;
 }
 
 .btn-hero {
     width: auto !important;
-    padding: 0.75rem 1.35rem !important;
-    font-size: 0.9rem !important;
+    padding: 0.7rem 1.25rem !important;
+    font-size: 0.88rem !important;
 }
 
 .hero-metrics {
     width: 100%;
-    max-width: 760px;
+    max-width: 720px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.85rem;
-    padding-top: 1.75rem;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--border);
 }
 
@@ -300,13 +300,13 @@ body {
 .features-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1.25rem;
+    gap: 1rem;
 }
 
 .feature-card {
     background: transparent;
     border-top: 1px solid var(--border);
-    padding: 1.35rem 0.5rem;
+    padding: 1rem 0.35rem 0.25rem;
 }
 
 .feature-card h3 {
