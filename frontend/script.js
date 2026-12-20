@@ -107,10 +107,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     sampleDataBtn.addEventListener('click', loadSampleProfile);
-    launchSampleBtn.addEventListener('click', () => {
-        showView('console');
-        loadSampleProfile();
-    });
+    if (launchSampleBtn) {
+        launchSampleBtn.addEventListener('click', () => {
+            showView('console');
+            loadSampleProfile();
+        });
+    }
 
     // Load live model metadata
     async function loadModelInfo() {
