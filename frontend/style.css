@@ -125,11 +125,10 @@ body {
 }
 
 .brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #ffffff;
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    color: var(--text-main);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -137,18 +136,19 @@ body {
 }
 
 .brand-mark svg {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
 }
 
 .brand-name {
-    font-size: 1.22rem;
+    font-size: 1.18rem;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
 }
 
 .brand-accent {
-    color: var(--accent);
+    color: var(--text-muted);
+    font-weight: 500;
 }
 
 .nav-actions {
