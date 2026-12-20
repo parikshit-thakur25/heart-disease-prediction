@@ -1,4 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIconSun = document.getElementById('themeIconSun');
+    const themeIconMoon = document.getElementById('themeIconMoon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    const landingView = document.getElementById('landingView');
+    const consoleView = document.getElementById('consoleView');
+    const navOverviewBtn = document.getElementById('navOverviewBtn');
+    const navConsoleBtn = document.getElementById('navConsoleBtn');
+    const brandHomeLink = document.getElementById('brandHomeLink');
+    const launchConsoleBtn = document.getElementById('launchConsoleBtn');
+    const launchSampleBtn = document.getElementById('launchSampleBtn');
+
     const form = document.getElementById('predictionForm');
     const submitBtn = document.getElementById('submitBtn');
     const sampleDataBtn = document.getElementById('sampleDataBtn');
@@ -18,31 +32,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const engineNameBadge = document.getElementById('engineNameBadge');
     const engineAucBadge = document.getElementById('engineAucBadge');
     const engineAccBadge = document.getElementById('engineAccBadge');
+    const engineRecallBadge = document.getElementById('engineRecallBadge');
     const toastContainer = document.getElementById('toastContainer');
 
-    // Telemetry elements
-    const ecgCanvas = document.getElementById('ecgCanvas');
-    const telemetryPreset = document.getElementById('telemetryPreset');
-    const toggleTelemetryBtn = document.getElementById('toggleTelemetryBtn');
-    const syncVitalsBtn = document.getElementById('syncVitalsBtn');
-    const telemetryLiveDot = document.getElementById('telemetryLiveDot');
-    const liveBpmEl = document.getElementById('liveBpm');
-    const liveBpEl = document.getElementById('liveBp');
-    const liveSpo2El = document.getElementById('liveSpo2');
-    const bpmStatusEl = document.getElementById('bpmStatus');
-    const bpStatusEl = document.getElementById('bpStatus');
-    const spo2StatusEl = document.getElementById('spo2Status');
-
-    // History elements
-    const historyList = document.getElementById('historyList');
-    const exportHistoryBtn = document.getElementById('exportHistoryBtn');
-    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-
     const CIRCUMFERENCE = 408.4;
-    const HISTORY_KEY = 'cardiovision_history_v1';
-
-    let telemetryRunning = true;
-    let currentVitals = { bpm: 74, bp: 122, spo2: 98 };
+    const THEME_KEY = 'cardiovision_theme';
 
     function showToast(message, type = 'success') {
         const toast = document.createElement('div');
@@ -52,135 +46,44 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => toast.remove(), 3500);
     }
 
-    // Load live model metadata into header badges
-    async function loadModelInfo() {
-        try {
-            const res = await fetch('/api/model-info');
-            if (!res.ok) return;
-            const info = await res.json();
-            if (info.selected_model) {
-                engineNameBadge.textContent = `${info.selected_model} (Calibrated)`;
-            }
-            if (info.test_metrics) {
-                engineAucBadge.textContent = `${(info.test_metrics.roc_auc * 100).toFixed(1)}%`;
-                engineAccBadge.textContent = `${(info.test_metrics.accuracy * 100).toFixed(1)}%`;
-            }
-        } catch {
-            // Keep default badge text if offline
-        }
+    // Theme Management (Light / Dark)
+    function applyTheme(theme) {
+        htmlEl.setAttribute('data-theme', theme);
+        localStorage.setItem(THEME_KEY, theme);
+        const isDark = theme === 'dark';
+        themeIconSun.classList.toggle('hidden', !isDark);
+        themeIconMoon.classList.toggle('hidden', isDark);
+        themeLabel.textContent = isDark ? 'Light' : 'Dark';
     }
 
-    // Virtual Vitals Telemetry Simulator & ECG Waveform
-    const PRESETS = {
-        normal: { bpm: [68, 78], bp: [116, 126], spo2: [97, 99] },
-        exercise: { bpm: [132, 152], bp: [136, 148], spo2: [95, 98] },
-        highrisk: { bpm: [108, 124], bp: [152, 174], spo2: [92, 95] }
-    };
+    const savedTheme = localStorage.getItem(THEME_KEY) ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
 
-    function randBetween(min, max) {
-        return Math.round(min + Math.random() * (max - min));
-    }
-
-    function updateTelemetryVitals() {
-        if (!telemetryRunning) return;
-        const range = PRESETS[telemetryPreset.value] || PRESETS.normal;
-        currentVitals = {
-            bpm: randBetween(range.bpm[0], range.bpm[1]),
-            bp: randBetween(range.bp[0], range.bp[1]),
-            spo2: randBetween(range.spo2[0], range.spo2[1]),
-        };
-
-        liveBpmEl.innerHTML = `${currentVitals.bpm} <small>bpm</small>`;
-        liveBpEl.innerHTML = `${currentVitals.bp} <small>mmHg</small>`;
-        liveSpo2El.innerHTML = `${currentVitals.spo2} <small>%</small>`;
-
-        bpmStatusEl.textContent = currentVitals.bpm > 100 ? 'Elevated / Stress' : 'Normal Sinus';
-        bpmStatusEl.className = `vital-status ${currentVitals.bpm > 100 ? 'status-warn' : 'status-ok'}`;
-
-        bpStatusEl.textContent = currentVitals.bp >= 140 ? 'Hypertensive' : (currentVitals.bp >= 130 ? 'Elevated' : 'Optimal');
-        bpStatusEl.className = `vital-status ${currentVitals.bp >= 140 ? 'status-crit' : (currentVitals.bp >= 130 ? 'status-warn' : 'status-ok')}`;
-
-        spo2StatusEl.textContent = currentVitals.spo2 < 95 ? 'Mild Hypoxia' : 'Normal';
-        spo2StatusEl.className = `vital-status ${currentVitals.spo2 < 95 ? 'status-warn' : 'status-ok'}`;
-    }
-
-    function startEcgWaveform() {
-        if (!ecgCanvas) return;
-        const ctx = ecgCanvas.getContext('2d');
-        const width = ecgCanvas.width;
-        const height = ecgCanvas.height;
-        const midY = height / 2 + 4;
-        const points = new Array(width).fill(midY);
-        let phase = 0;
-
-        function ecgSample(p) {
-            // Synthetic P-QRS-T cardiac cycle in [0, 1)
-            const t = p % 1;
-            if (t > 0.10 && t < 0.18) return -6 * Math.sin(((t - 0.10) / 0.08) * Math.PI);
-            if (t >= 0.24 && t < 0.27) return 7 * ((t - 0.24) / 0.03);
-            if (t >= 0.27 && t < 0.30) return -34 * Math.sin(((t - 0.27) / 0.03) * Math.PI);
-            if (t >= 0.30 && t < 0.33) return 11 * Math.sin(((t - 0.30) / 0.03) * Math.PI);
-            if (t >= 0.44 && t < 0.58) return -9 * Math.sin(((t - 0.44) / 0.14) * Math.PI);
-            return (Math.random() - 0.5) * 1.2;
-        }
-
-        function draw() {
-            if (telemetryRunning) {
-                const step = (currentVitals.bpm / 60) * 0.022;
-                for (let i = 0; i < 3; i++) {
-                    phase += step;
-                    points.shift();
-                    points.push(midY + ecgSample(phase));
-                }
-            }
-
-            ctx.clearRect(0, 0, width, height);
-
-            // Subtle clinical oscilloscope gridlines
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-            ctx.lineWidth = 1;
-            for (let gx = 0; gx < width; gx += 32) {
-                ctx.beginPath();
-                ctx.moveTo(gx, 0);
-                ctx.lineTo(gx, height);
-                ctx.stroke();
-            }
-            for (let gy = 0; gy < height; gy += 24) {
-                ctx.beginPath();
-                ctx.moveTo(0, gy);
-                ctx.lineTo(width, gy);
-                ctx.stroke();
-            }
-
-            ctx.strokeStyle = '#34d399';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let x = 0; x < points.length; x++) {
-                if (x === 0) ctx.moveTo(x, points[x]);
-                else ctx.lineTo(x, points[x]);
-            }
-            ctx.stroke();
-            requestAnimationFrame(draw);
-        }
-        requestAnimationFrame(draw);
-    }
-
-    toggleTelemetryBtn.addEventListener('click', () => {
-        telemetryRunning = !telemetryRunning;
-        toggleTelemetryBtn.textContent = telemetryRunning ? 'Pause Stream' : 'Resume Stream';
-        telemetryLiveDot.classList.toggle('paused', !telemetryRunning);
+    themeToggleBtn.addEventListener('click', () => {
+        const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
     });
 
-    telemetryPreset.addEventListener('change', updateTelemetryVitals);
+    // View Switching (Overview Landing <-> Diagnostic Console)
+    function showView(view) {
+        const isConsole = view === 'console';
+        landingView.classList.toggle('hidden', isConsole);
+        consoleView.classList.toggle('hidden', !isConsole);
+        navOverviewBtn.classList.toggle('active', !isConsole);
+        navConsoleBtn.classList.toggle('active', isConsole);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    syncVitalsBtn.addEventListener('click', () => {
-        document.getElementById('RestingBP').value = currentVitals.bp;
-        document.getElementById('MaxHR').value = currentVitals.bpm;
-        showToast(`Synced RestingBP (${currentVitals.bp} mmHg) & MaxHR (${currentVitals.bpm} bpm) to form.`);
+    navOverviewBtn.addEventListener('click', () => showView('landing'));
+    brandHomeLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('landing');
     });
+    navConsoleBtn.addEventListener('click', () => showView('console'));
+    launchConsoleBtn.addEventListener('click', () => showView('console'));
 
-    // Demo Profile Loader
-    sampleDataBtn.addEventListener('click', () => {
+    function loadSampleProfile() {
         const sampleProfiles = [
             {
                 Age: 58, Sex: 'M', FastingBS: '1', RestingBP: 145,
@@ -202,78 +105,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         showToast('Loaded sample clinical profile.');
+    }
+
+    sampleDataBtn.addEventListener('click', loadSampleProfile);
+    launchSampleBtn.addEventListener('click', () => {
+        showView('console');
+        loadSampleProfile();
     });
 
-    // Assessment History helpers
-    function getHistory() {
+    // Load live model metadata
+    async function loadModelInfo() {
         try {
-            return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const res = await fetch('/api/model-info');
+            if (!res.ok) return;
+            const info = await res.json();
+            if (info.selected_model) {
+                engineNameBadge.textContent = `Calibrated ${info.selected_model} Engine`;
+            }
+            if (info.test_metrics) {
+                engineAccBadge.textContent = `${(info.test_metrics.accuracy * 100).toFixed(1)}%`;
+                engineAucBadge.textContent = `${(info.test_metrics.roc_auc * 100).toFixed(1)}%`;
+                engineRecallBadge.textContent = `${(info.test_metrics.recall * 100).toFixed(1)}%`;
+            }
         } catch {
-            return [];
+            // Keep defaults if offline
         }
     }
 
-    function saveAssessment(payload, data) {
-        const history = getHistory();
-        history.unshift({
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            age: payload.Age,
-            sex: payload.Sex,
-            risk_level: data.risk_level,
-            probability: data.probability,
-            prediction: data.prediction,
-        });
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 8)));
-        renderHistory();
-    }
-
-    function renderHistory() {
-        const history = getHistory();
-        if (!history.length) {
-            historyList.innerHTML = '<p class="history-empty">No assessments recorded yet. Run a diagnostic prediction to log it here.</p>';
-            return;
-        }
-        historyList.innerHTML = history.map((item) => {
-            const pct = Math.round(item.probability * 100);
-            const cls = item.probability >= 0.7 ? 'status-crit' : (item.probability >= 0.4 ? 'status-warn' : 'status-ok');
-            return `
-                <div class="history-item">
-                    <div class="history-item-top">
-                        <span>Age ${item.age} • ${item.sex}</span>
-                        <span>${item.timestamp}</span>
-                    </div>
-                    <div class="history-item-main">
-                        <span class="${cls}">${item.risk_level}</span>
-                        <span>${pct}%</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    exportHistoryBtn.addEventListener('click', () => {
-        const history = getHistory();
-        if (!history.length) {
-            showToast('No assessment history to export.', 'error');
-            return;
-        }
-        const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cardiovision_assessments.json';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Exported assessment history JSON.');
-    });
-
-    clearHistoryBtn.addEventListener('click', () => {
-        localStorage.removeItem(HISTORY_KEY);
-        renderHistory();
-        showToast('Cleared session assessment history.');
-    });
-
-    // Form Submit & Inline Validation
+    // Form Submission
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -311,7 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             renderResult(data);
-            saveAssessment(payload, data);
         } catch (error) {
             showToast(`Diagnostic Error: ${error.message}`, 'error');
             initialState.classList.remove('hidden');
@@ -356,7 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
         gaugePercentage.textContent = `${probPct}%`;
         reportModel.textContent = data.model_used || 'Calibrated ML Pipeline';
 
-        // Render Top Risk Factor Contributions
         const factors = data.risk_factors || [];
         const maxImpact = Math.max(...factors.map((f) => Math.abs(f.impact)), 1);
         riskFactorsList.innerHTML = factors.map((f) => {
@@ -379,10 +236,5 @@ document.addEventListener('DOMContentLoaded', () => {
         resultContent.classList.remove('hidden');
     }
 
-    // Initialize
     loadModelInfo();
-    renderHistory();
-    updateTelemetryVitals();
-    setInterval(updateTelemetryVitals, 2000);
-    startEcgWaveform();
 });
