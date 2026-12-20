@@ -97,11 +97,11 @@ body {
 .app-shell {
     position: relative;
     z-index: 1;
-    max-width: 1120px;
+    max-width: 1220px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.25rem;
 }
 
 /* Navigation Bar */
@@ -325,17 +325,23 @@ body {
 /* Panels & Console */
 .workspace-grid {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 1.25rem;
-    align-items: start;
+    grid-template-columns: 1.3fr 0.85fr;
+    gap: 1.35rem;
+    align-items: stretch;
 }
 
 .panel {
     background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.35rem;
+    border-radius: 14px;
+    padding: 1.5rem;
     box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+}
+
+.results-panel {
+    display: flex;
+    flex-direction: column;
 }
 
 .panel-header {
@@ -407,29 +413,35 @@ body {
 .form-body {
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1.25rem;
 }
 
 .form-section {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1rem;
-    background: var(--bg-subtle);
+    border: none;
+    border-top: 1px solid var(--border);
+    padding: 1rem 0 0;
+    background: transparent;
+}
+
+.form-section:first-of-type {
+    border-top: none;
+    padding-top: 0;
 }
 
 .form-section legend {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-secondary);
-    padding: 0 0.4rem;
+    letter-spacing: 0.05em;
+    color: var(--accent-text);
+    margin-bottom: 0.75rem;
+    padding: 0;
 }
 
 .fields-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 0.85rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
 }
 
 .field {
@@ -489,12 +501,14 @@ body {
 
 /* Results */
 .empty-state {
+    flex: 1;
     text-align: center;
-    padding: 2.75rem 1.25rem;
+    padding: 2.5rem 1.25rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: center;
+    gap: 0.8rem;
 }
 
 .empty-icon {
@@ -747,5 +761,11 @@ body {
     }
     .hero-metrics {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .fields-grid {
+        grid-template-columns: 1fr;
     }
 }
