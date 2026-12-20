@@ -3,98 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CardioVision AI — Next-Gen Clinical Risk Assessment</title>
+    <title>CardioVision AI — Clinical Cardiovascular Risk Console</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Background Ambiance Orbs -->
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
-    <div class="ambient-orb orb-3"></div>
-    <div class="grid-overlay"></div>
-
-    <!-- Toast Notification Container -->
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-    <div class="app-container">
-        <!-- Header -->
-        <header class="header">
+    <div class="app-shell">
+        <!-- Top Clinical Navigation Bar -->
+        <header class="topbar">
             <div class="brand">
-                <div class="logo-wrapper">
-                    <div class="logo-glow"></div>
-                    <div class="logo-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                            <path d="M12 5.67v15.56" opacity="0.3"></path>
-                        </svg>
-                    </div>
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
                 </div>
-                <div>
-                    <h1>CardioVision <span class="gradient-text">AI</span></h1>
-                    <p class="subtitle">Clinical Diagnostic Intelligence &amp; Real-Time Vitals Analytics</p>
+                <div class="brand-copy">
+                    <h1>CardioVision <span class="brand-tag">AI</span></h1>
+                    <p class="subtitle">Clinical Cardiovascular Risk &amp; Telemetry Console</p>
                 </div>
             </div>
 
-            <div class="header-badges">
-                <div class="status-pulse-badge">
-                    <span class="pulse-dot"></span>
-                    <span class="badge-label" id="engineNameBadge">Calibrated ML Engine</span>
+            <div class="header-metrics">
+                <div class="status-chip">
+                    <span class="status-dot"></span>
+                    <span id="engineNameBadge">Calibrated ML Engine</span>
                 </div>
-                <div class="metric-pill">
-                    <span class="pill-label">ROC-AUC</span>
-                    <span class="pill-value" id="engineAucBadge">93.5%</span>
+                <div class="kpi-chip">
+                    <span class="kpi-label">ROC-AUC</span>
+                    <span class="kpi-value" id="engineAucBadge">93.5%</span>
                 </div>
-                <div class="metric-pill">
-                    <span class="pill-label">Accuracy</span>
-                    <span class="pill-value" id="engineAccBadge">88.6%</span>
+                <div class="kpi-chip">
+                    <span class="kpi-label">Accuracy</span>
+                    <span class="kpi-value" id="engineAccBadge">88.6%</span>
                 </div>
             </div>
         </header>
 
-        <!-- Virtual Vitals Telemetry Monitor (Software Simulator) -->
-        <section class="glass-card telemetry-panel" aria-label="Virtual Vitals Telemetry">
-            <div class="telemetry-header">
-                <div class="telemetry-title-group">
+        <!-- Virtual Vitals Telemetry Monitor -->
+        <section class="panel telemetry-panel" aria-label="Virtual Vitals Telemetry">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
                     <span class="live-dot" id="telemetryLiveDot"></span>
                     <div>
                         <h2>Virtual Vitals Monitor</h2>
-                        <p>Software telemetry stream — preview live ECG rhythm &amp; sync vitals into the risk engine.</p>
+                        <p class="panel-sub">Simulated bedside Lead II ECG stream — sync live readings into the assessment form.</p>
                     </div>
                 </div>
                 <div class="telemetry-controls">
-                    <select id="telemetryPreset" class="telemetry-select" aria-label="Telemetry Scenario">
-                        <option value="normal">Normal Resting</option>
+                    <select id="telemetryPreset" class="control-select" aria-label="Telemetry Scenario">
+                        <option value="normal">Resting Baseline</option>
                         <option value="exercise">Stress / Exercise</option>
                         <option value="highrisk">Elevated / Tachycardia</option>
                     </select>
-                    <button type="button" id="toggleTelemetryBtn" class="btn-preset">Pause Stream</button>
-                    <button type="button" id="syncVitalsBtn" class="btn-sync">Sync Vitals to Form</button>
+                    <button type="button" id="toggleTelemetryBtn" class="btn-secondary">Pause Stream</button>
+                    <button type="button" id="syncVitalsBtn" class="btn-accent">Sync Vitals to Form</button>
                 </div>
             </div>
 
             <div class="telemetry-grid">
-                <div class="ecg-canvas-box">
-                    <div class="ecg-box-label">Lead II ECG (Simulated)</div>
-                    <canvas id="ecgCanvas" width="620" height="96"></canvas>
+                <div class="ecg-scope">
+                    <div class="ecg-scope-bar">
+                        <span>LEAD II • 25 mm/s</span>
+                        <span>10 mm/mV</span>
+                    </div>
+                    <canvas id="ecgCanvas" width="640" height="96"></canvas>
                 </div>
-                <div class="vitals-cards">
-                    <div class="vital-card">
+
+                <div class="vitals-strip">
+                    <div class="vital-tile">
                         <span class="vital-lbl">Heart Rate</span>
                         <span class="vital-val" id="liveBpm">74 <small>bpm</small></span>
                         <span class="vital-status status-ok" id="bpmStatus">Normal Sinus</span>
                     </div>
-                    <div class="vital-card">
+                    <div class="vital-tile">
                         <span class="vital-lbl">Resting BP</span>
                         <span class="vital-val" id="liveBp">122 <small>mmHg</small></span>
                         <span class="vital-status status-ok" id="bpStatus">Optimal</span>
                     </div>
-                    <div class="vital-card">
+                    <div class="vital-tile">
                         <span class="vital-lbl">SpO2</span>
                         <span class="vital-val" id="liveSpo2">98 <small>%</small></span>
                         <span class="vital-status status-ok" id="spo2Status">Normal</span>
@@ -103,38 +95,34 @@
             </div>
         </section>
 
-        <!-- Main Dashboard Grid -->
-        <main class="dashboard-grid">
-            <!-- Left Panel: Input Parameters Form -->
-            <section class="glass-card form-panel">
-                <div class="card-title-bar">
+        <!-- Main Clinical Workspace -->
+        <main class="workspace-grid">
+            <!-- Left: Patient Intake Form -->
+            <section class="panel form-panel">
+                <div class="panel-header">
                     <div>
-                        <h2>Patient Diagnostics</h2>
-                        <p>Fill clinical markers to compute instant diagnostic risk.</p>
+                        <h2>Patient Clinical Intake</h2>
+                        <p class="panel-sub">Enter 11 clinical biomarkers for calibrated risk stratification.</p>
                     </div>
-                    <button type="button" id="sampleDataBtn" class="btn-preset">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                        <span>Demo Profile</span>
+                    <button type="button" id="sampleDataBtn" class="btn-secondary">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                        <span>Load Sample</span>
                     </button>
                 </div>
 
                 <form id="predictionForm" class="form-body" novalidate>
-                    <!-- Group 1: Demographics -->
-                    <div class="input-category">
-                        <div class="category-header">
-                            <span class="cat-icon">👤</span>
-                            <h3>Demographics &amp; Glucose</h3>
-                        </div>
+                    <fieldset class="form-section">
+                        <legend>Demographics &amp; Glycemic Status</legend>
                         <div class="fields-grid">
-                            <div class="input-field">
-                                <label for="Age">Age (Years)</label>
-                                <div class="input-wrapper">
-                                    <input type="number" id="Age" name="Age" min="1" max="120" placeholder="e.g. 54" required>
-                                    <span class="unit-tag">Yrs</span>
+                            <div class="field">
+                                <label for="Age">Age</label>
+                                <div class="input-group">
+                                    <input type="number" id="Age" name="Age" min="1" max="120" placeholder="54" required>
+                                    <span class="unit">yrs</span>
                                 </div>
                             </div>
 
-                            <div class="input-field">
+                            <div class="field">
                                 <label for="Sex">Biological Sex</label>
                                 <select id="Sex" name="Sex" required>
                                     <option value="M">Male (M)</option>
@@ -142,58 +130,50 @@
                                 </select>
                             </div>
 
-                            <div class="input-field">
-                                <label for="FastingBS">Fasting Blood Sugar &gt; 120 mg/dl</label>
+                            <div class="field">
+                                <label for="FastingBS">Fasting Blood Sugar</label>
                                 <select id="FastingBS" name="FastingBS" required>
-                                    <option value="0">Normal (&le; 120 mg/dl)</option>
-                                    <option value="1">Elevated (&gt; 120 mg/dl)</option>
+                                    <option value="0">&le; 120 mg/dl (Normal)</option>
+                                    <option value="1">&gt; 120 mg/dl (Elevated)</option>
                                 </select>
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
-                    <!-- Group 2: Vitals & Blood Chemistry -->
-                    <div class="input-category">
-                        <div class="category-header">
-                            <span class="cat-icon">🩺</span>
-                            <h3>Vitals &amp; Circulation</h3>
-                        </div>
+                    <fieldset class="form-section">
+                        <legend>Hemodynamics &amp; Lipid Panel</legend>
                         <div class="fields-grid">
-                            <div class="input-field">
+                            <div class="field">
                                 <label for="RestingBP">Resting Blood Pressure</label>
-                                <div class="input-wrapper">
-                                    <input type="number" id="RestingBP" name="RestingBP" min="50" max="250" placeholder="e.g. 135" required>
-                                    <span class="unit-tag">mmHg</span>
+                                <div class="input-group">
+                                    <input type="number" id="RestingBP" name="RestingBP" min="50" max="250" placeholder="135" required>
+                                    <span class="unit">mmHg</span>
                                 </div>
                             </div>
 
-                            <div class="input-field">
+                            <div class="field">
                                 <label for="Cholesterol">Serum Cholesterol</label>
-                                <div class="input-wrapper">
-                                    <input type="number" id="Cholesterol" name="Cholesterol" min="0" max="700" placeholder="e.g. 245" required>
-                                    <span class="unit-tag">mg/dl</span>
+                                <div class="input-group">
+                                    <input type="number" id="Cholesterol" name="Cholesterol" min="0" max="700" placeholder="245" required>
+                                    <span class="unit">mg/dl</span>
                                 </div>
                             </div>
 
-                            <div class="input-field">
+                            <div class="field">
                                 <label for="MaxHR">Maximum Heart Rate</label>
-                                <div class="input-wrapper">
-                                    <input type="number" id="MaxHR" name="MaxHR" min="40" max="230" placeholder="e.g. 148" required>
-                                    <span class="unit-tag">bpm</span>
+                                <div class="input-group">
+                                    <input type="number" id="MaxHR" name="MaxHR" min="40" max="230" placeholder="148" required>
+                                    <span class="unit">bpm</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
-                    <!-- Group 3: ECG & Stress Test -->
-                    <div class="input-category">
-                        <div class="category-header">
-                            <span class="cat-icon">📊</span>
-                            <h3>ECG &amp; Exercise Testing</h3>
-                        </div>
+                    <fieldset class="form-section">
+                        <legend>ECG &amp; Exercise Stress Markers</legend>
                         <div class="fields-grid">
-                            <div class="input-field">
-                                <label for="ChestPainType">Chest Pain Symptom</label>
+                            <div class="field">
+                                <label for="ChestPainType">Chest Pain Type</label>
                                 <select id="ChestPainType" name="ChestPainType" required>
                                     <option value="ASY">Asymptomatic (ASY)</option>
                                     <option value="NAP">Non-Anginal Pain (NAP)</option>
@@ -202,33 +182,33 @@
                                 </select>
                             </div>
 
-                            <div class="input-field">
-                                <label for="RestingECG">Resting Electrocardiogram</label>
+                            <div class="field">
+                                <label for="RestingECG">Resting ECG</label>
                                 <select id="RestingECG" name="RestingECG" required>
-                                    <option value="Normal">Normal Rhythm</option>
-                                    <option value="ST">ST-T Wave Abnormality</option>
-                                    <option value="LVH">Left Ventricular Hypertrophy</option>
+                                    <option value="Normal">Normal</option>
+                                    <option value="ST">ST-T Abnormality</option>
+                                    <option value="LVH">LV Hypertrophy</option>
                                 </select>
                             </div>
 
-                            <div class="input-field">
-                                <label for="ExerciseAngina">Exercise-Induced Angina</label>
+                            <div class="field">
+                                <label for="ExerciseAngina">Exercise Angina</label>
                                 <select id="ExerciseAngina" name="ExerciseAngina" required>
                                     <option value="N">No (N)</option>
                                     <option value="Y">Yes (Y)</option>
                                 </select>
                             </div>
 
-                            <div class="input-field">
+                            <div class="field">
                                 <label for="Oldpeak">ST Depression (Oldpeak)</label>
-                                <div class="input-wrapper">
-                                    <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="-3.0" max="10.0" placeholder="e.g. 1.5" required>
-                                    <span class="unit-tag">mm</span>
+                                <div class="input-group">
+                                    <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="-3.0" max="10.0" placeholder="1.5" required>
+                                    <span class="unit">mm</span>
                                 </div>
                             </div>
 
-                            <div class="input-field">
-                                <label for="ST_Slope">Peak ST Segment Slope</label>
+                            <div class="field">
+                                <label for="ST_Slope">ST Segment Slope</label>
                                 <select id="ST_Slope" name="ST_Slope" required>
                                     <option value="Flat">Flat</option>
                                     <option value="Up">Upsloping (Up)</option>
@@ -236,45 +216,45 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
-                    <button type="submit" id="submitBtn" class="btn-glow-primary">
-                        <span class="btn-text">Run Diagnostic Assessment</span>
-                        <div class="btn-shine"></div>
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        Run Diagnostic Assessment
                     </button>
                 </form>
             </section>
 
-            <!-- Right Panel: Results & Ambient Report -->
-            <section class="glass-card results-panel" id="resultsPanel">
-                <div class="card-title-bar">
-                    <h2>Diagnostic Output</h2>
-                    <span class="live-tag">Explainable ML</span>
+            <!-- Right: Diagnostic Output -->
+            <section class="panel results-panel" id="resultsPanel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Diagnostic Output</h2>
+                        <p class="panel-sub">Calibrated probability &amp; feature attribution</p>
+                    </div>
+                    <span class="tag-pill">Explainable ML</span>
                 </div>
 
-                <!-- Initial Idle State -->
-                <div id="initialState" class="state-container">
-                    <div class="ambient-heart-icon">
-                        <div class="heart-pulse-glow"></div>
-                        <span>🫀</span>
+                <!-- Idle State -->
+                <div id="initialState" class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                        </svg>
                     </div>
-                    <h3>Ready for Analysis</h3>
-                    <p>Provide patient clinical data (or sync from the Virtual Vitals Monitor) and click <strong>Run Diagnostic Assessment</strong>.</p>
+                    <h3>Awaiting Patient Data</h3>
+                    <p>Complete the clinical intake form or sync vitals from the monitor above, then click <strong>Run Diagnostic Assessment</strong>.</p>
                 </div>
 
                 <!-- Loading State -->
-                <div id="loadingState" class="state-container hidden">
-                    <div class="radar-spinner">
-                        <div class="radar-sweep"></div>
-                    </div>
-                    <h3>Processing Pipeline</h3>
-                    <p>Running KNN imputation, clinical feature engineering &amp; calibrated inference...</p>
+                <div id="loadingState" class="empty-state hidden">
+                    <div class="spinner"></div>
+                    <h3>Evaluating Biomarkers</h3>
+                    <p>Running KNN imputation, feature engineering, and calibrated model inference...</p>
                 </div>
 
-                <!-- Completed Result Content -->
+                <!-- Result Content -->
                 <div id="resultContent" class="result-content hidden">
-                    <!-- Gauge Container -->
-                    <div class="gauge-card" id="gaugeCard">
+                    <div class="gauge-summary">
                         <div class="svg-gauge-wrapper">
                             <svg class="gauge-svg" viewBox="0 0 160 160">
                                 <circle class="gauge-bg" cx="80" cy="80" r="65"></circle>
@@ -282,33 +262,30 @@
                             </svg>
                             <div class="gauge-center">
                                 <span class="gauge-val" id="gaugePercentage">0%</span>
-                                <span class="gauge-lbl">Risk Probability</span>
+                                <span class="gauge-lbl">Risk Score</span>
                             </div>
                         </div>
-
-                        <div class="status-heading">
+                        <div class="gauge-meta">
                             <div class="ambient-badge" id="riskBadge">--</div>
                             <h3 id="resultTitle">--</h3>
                         </div>
                     </div>
 
-                    <!-- Metrics Breakdown -->
-                    <div class="report-box">
-                        <div class="report-row">
-                            <span class="report-lbl">Diagnostic Decision</span>
-                            <span class="report-val" id="reportDecision">--</span>
+                    <div class="summary-table">
+                        <div class="summary-row">
+                            <span class="summary-lbl">Classification</span>
+                            <span class="summary-val" id="reportDecision">--</span>
                         </div>
-                        <div class="report-row">
-                            <span class="report-lbl">Classification Model</span>
-                            <span class="report-val" id="reportModel">--</span>
+                        <div class="summary-row">
+                            <span class="summary-lbl">Model Engine</span>
+                            <span class="summary-val" id="reportModel">--</span>
                         </div>
-                        <div class="report-row">
-                            <span class="report-lbl">Pipeline Validation</span>
-                            <span class="report-val">Strict Feature Schema ✅</span>
+                        <div class="summary-row">
+                            <span class="summary-lbl">Schema Check</span>
+                            <span class="summary-val">Validated (11 features)</span>
                         </div>
                     </div>
 
-                    <!-- Per-Patient Explainability -->
                     <div class="explain-box" id="explainBox">
                         <div class="explain-header">
                             <h4>Top Biomarker Risk Drivers</h4>
@@ -317,27 +294,23 @@
                         <div id="riskFactorsList" class="risk-factors-list"></div>
                     </div>
 
-                    <!-- Medical Disclaimer -->
-                    <div class="ambient-disclaimer">
-                        <div class="disclaimer-icon">⚠️</div>
-                        <div class="disclaimer-text">
-                            <strong>Educational Medical Disclaimer:</strong> This system is strictly an artificial intelligence research demonstration. It does not replace formal clinical diagnosis or physician evaluation.
-                        </div>
+                    <div class="clinical-notice">
+                        <strong>Educational Disclaimer:</strong> For research and portfolio demonstration only. Not a substitute for clinical diagnosis by a licensed physician.
                     </div>
                 </div>
             </section>
         </main>
 
-        <!-- Assessment History Panel -->
-        <section class="glass-card history-panel">
-            <div class="history-header">
+        <!-- Session Assessment History -->
+        <section class="panel history-panel">
+            <div class="panel-header">
                 <div>
-                    <h2>Recent Assessments</h2>
-                    <p>Stored locally in your browser session for quick comparison.</p>
+                    <h2>Assessment History</h2>
+                    <p class="panel-sub">Session log stored locally in your browser.</p>
                 </div>
                 <div class="history-actions">
-                    <button type="button" id="exportHistoryBtn" class="btn-preset">Export JSON</button>
-                    <button type="button" id="clearHistoryBtn" class="btn-preset">Clear</button>
+                    <button type="button" id="exportHistoryBtn" class="btn-secondary">Export JSON</button>
+                    <button type="button" id="clearHistoryBtn" class="btn-secondary">Clear</button>
                 </div>
             </div>
             <div id="historyList" class="history-list">
@@ -346,7 +319,7 @@
         </section>
 
         <footer class="footer">
-            <p>CardioVision AI Engine • Calibrated Machine Learning &amp; Clinical Telemetry Analytics</p>
+            <p>CardioVision AI • Calibrated Clinical Risk Stratification &amp; Telemetry</p>
         </footer>
     </div>
 

@@ -135,7 +135,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             ctx.clearRect(0, 0, width, height);
-            ctx.strokeStyle = 'rgba(251, 113, 133, 0.9)';
+
+            // Subtle clinical oscilloscope gridlines
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < width; gx += 32) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, height);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy < height; gy += 24) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(width, gy);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#34d399';
             ctx.lineWidth = 2;
             ctx.beginPath();
             for (let x = 0; x < points.length; x++) {
