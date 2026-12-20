@@ -45,10 +45,10 @@
     --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
 
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
-    --accent-soft: rgba(59, 130, 246, 0.14);
-    --accent-text: #93c5fd;
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+    --accent-soft: rgba(139, 92, 246, 0.16);
+    --accent-text: #c4b5fd;
 
     --risk-high: #f87171;
     --risk-high-soft: rgba(248, 113, 113, 0.12);
