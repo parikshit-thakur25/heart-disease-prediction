@@ -106,11 +106,9 @@ body {
 
 /* Navigation Bar */
 .topbar {
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 0.85rem 1.25rem;
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -211,11 +209,9 @@ body {
 }
 
 .hero-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 3rem 2.25rem;
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border: none;
+    padding: 3.5rem 1.5rem 2.5rem;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -308,11 +304,9 @@ body {
 }
 
 .feature-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.35rem;
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border-top: 1px solid var(--border);
+    padding: 1.35rem 0.5rem;
 }
 
 .feature-card h3 {
