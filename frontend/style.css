@@ -205,7 +205,8 @@ body {
 .landing-view {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    justify-content: center;
+    min-height: calc(100vh - 110px);
 }
 
 .hero-card {
