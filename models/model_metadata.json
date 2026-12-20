@@ -1,0 +1,88 @@
+{
+  "selected_model": "Extra Trees",
+  "calibrated": true,
+  "best_params": {
+    "classifier__max_depth": 12,
+    "classifier__min_samples_leaf": 2,
+    "classifier__n_estimators": 250
+  },
+  "cv_leaderboard": [
+    {
+      "Model": "Extra Trees",
+      "CV Accuracy": 0.8556,
+      "CV Precision": 0.8559,
+      "CV Recall": 0.8941,
+      "CV F1-Score": 0.8732,
+      "CV ROC-AUC": 0.9355
+    },
+    {
+      "Model": "HistGradientBoosting",
+      "CV Accuracy": 0.8611,
+      "CV Precision": 0.8635,
+      "CV Recall": 0.8941,
+      "CV F1-Score": 0.8774,
+      "CV ROC-AUC": 0.931
+    },
+    {
+      "Model": "Random Forest",
+      "CV Accuracy": 0.8611,
+      "CV Precision": 0.8584,
+      "CV Recall": 0.9016,
+      "CV F1-Score": 0.8784,
+      "CV ROC-AUC": 0.9306
+    },
+    {
+      "Model": "Logistic Regression",
+      "CV Accuracy": 0.8583,
+      "CV Precision": 0.8617,
+      "CV Recall": 0.8892,
+      "CV F1-Score": 0.8747,
+      "CV ROC-AUC": 0.9277
+    },
+    {
+      "Model": "Support Vector Machine",
+      "CV Accuracy": 0.8624,
+      "CV Precision": 0.8533,
+      "CV Recall": 0.9114,
+      "CV F1-Score": 0.8809,
+      "CV ROC-AUC": 0.926
+    },
+    {
+      "Model": "Gaussian Naive Bayes",
+      "CV Accuracy": 0.8461,
+      "CV Precision": 0.8614,
+      "CV Recall": 0.8622,
+      "CV F1-Score": 0.8613,
+      "CV ROC-AUC": 0.9138
+    },
+    {
+      "Model": "K-Nearest Neighbors",
+      "CV Accuracy": 0.8325,
+      "CV Precision": 0.8457,
+      "CV Recall": 0.8547,
+      "CV F1-Score": 0.8497,
+      "CV ROC-AUC": 0.9016
+    }
+  ],
+  "test_metrics": {
+    "accuracy": 0.8859,
+    "precision": 0.8857,
+    "recall": 0.9118,
+    "f1_score": 0.8986,
+    "roc_auc": 0.9352,
+    "brier_score": 0.0945
+  },
+  "feature_baselines": {
+    "Age": 55.0,
+    "Sex": "M",
+    "ChestPainType": "ASY",
+    "RestingBP": 130.0,
+    "Cholesterol": 238.0,
+    "FastingBS": 0.0,
+    "RestingECG": "Normal",
+    "MaxHR": 138.0,
+    "ExerciseAngina": "N",
+    "Oldpeak": 0.5,
+    "ST_Slope": "Flat"
+  }
+}

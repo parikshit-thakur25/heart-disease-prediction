@@ -19,12 +19,12 @@ A complete, production-ready Machine Learning and Full-Stack Web Application for
 
 ## 🚀 Key Features
 
-- **Robust ML Pipeline**: Automated pre-processing with median missing-value imputation, standard feature scaling, and one-hot categorical encoding.
-- **6 Machine Learning Classifiers Evaluated**: Evaluated Logistic Regression, K-Nearest Neighbors, Decision Trees, Random Forests, Support Vector Machines (SVM), and Naive Bayes using 5-Fold Stratified Cross-Validation.
-- **High Diagnostic Accuracy**: Selected **Support Vector Classifier (SVM)** achieving **86.96% Accuracy**, **88.24% Recall (Sensitivity)**, and **93.54% ROC-AUC**.
-- **RESTful Flask Backend**: Microservice providing endpoint `/api/predict` with input validation, risk categorization, and confidence scores.
-- **Deep Crimson Cardiology UI**: Interactive, modern dark glassmorphism web interface with dynamic form validation, loading states, and SVG circular risk gauge meter.
-- **Automated Testing**: Comprehensive unit test suite built with `pytest` covering API endpoints and data validation.
+- **Clinical Feature Engineering & KNN Imputation**: Replaces flat median imputation with `KNNImputer`, missingness indicator flags, and domain-derived features (`HeartRateReserve`, `MaxHRRatio`, `OldpeakAbs`, `AgeOldpeak`).
+- **7 Machine Learning Classifiers Tuned & Calibrated**: Evaluated Logistic Regression, Extra Trees, HistGradientBoosting, Random Forest, Support Vector Machine (SVM), KNN, and Naive Bayes via 5-Fold Stratified `GridSearchCV`.
+- **High Diagnostic Accuracy**: Selected **Calibrated Extra Trees** achieving **88.59% Accuracy**, **91.18% Recall (Sensitivity)**, **89.86% F1-Score**, and **93.52% ROC-AUC** on the held-out test set.
+- **Explainable RESTful Flask Backend**: Provides `/api/predict` (with per-patient biomarker risk driver contributions) and `/api/model-info` for live metrics.
+- **Virtual Vitals Monitor & Deep Crimson UI**: Interactive dark glassmorphism dashboard featuring a simulated Lead II ECG waveform canvas, live vitals sync, SVG circular risk gauge, risk-driver breakdown bars, and session assessment history.
+- **Automated Testing**: Comprehensive unit test suite built with `pytest` covering API endpoints, explainability output, and input validation.
 
 ---
 

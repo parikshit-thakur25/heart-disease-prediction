@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CardioVision AI — Next-Gen Clinical Risk Assessment</title>
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,6 +18,9 @@
     <div class="ambient-orb orb-2"></div>
     <div class="ambient-orb orb-3"></div>
     <div class="grid-overlay"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <div class="app-container">
         <!-- Header -->
@@ -34,21 +37,71 @@
                 </div>
                 <div>
                     <h1>CardioVision <span class="gradient-text">AI</span></h1>
-                    <p class="subtitle">Clinical Diagnostic Intelligence & Cardiovascular Analytics</p>
+                    <p class="subtitle">Clinical Diagnostic Intelligence &amp; Real-Time Vitals Analytics</p>
                 </div>
             </div>
-            
+
             <div class="header-badges">
                 <div class="status-pulse-badge">
                     <span class="pulse-dot"></span>
-                    <span class="badge-label">SVM Engine Online</span>
+                    <span class="badge-label" id="engineNameBadge">Calibrated ML Engine</span>
                 </div>
                 <div class="metric-pill">
                     <span class="pill-label">ROC-AUC</span>
-                    <span class="pill-value">93.5%</span>
+                    <span class="pill-value" id="engineAucBadge">93.5%</span>
+                </div>
+                <div class="metric-pill">
+                    <span class="pill-label">Accuracy</span>
+                    <span class="pill-value" id="engineAccBadge">88.6%</span>
                 </div>
             </div>
         </header>
+
+        <!-- Virtual Vitals Telemetry Monitor (Software Simulator) -->
+        <section class="glass-card telemetry-panel" aria-label="Virtual Vitals Telemetry">
+            <div class="telemetry-header">
+                <div class="telemetry-title-group">
+                    <span class="live-dot" id="telemetryLiveDot"></span>
+                    <div>
+                        <h2>Virtual Vitals Monitor</h2>
+                        <p>Software telemetry stream — preview live ECG rhythm &amp; sync vitals into the risk engine.</p>
+                    </div>
+                </div>
+                <div class="telemetry-controls">
+                    <select id="telemetryPreset" class="telemetry-select" aria-label="Telemetry Scenario">
+                        <option value="normal">Normal Resting</option>
+                        <option value="exercise">Stress / Exercise</option>
+                        <option value="highrisk">Elevated / Tachycardia</option>
+                    </select>
+                    <button type="button" id="toggleTelemetryBtn" class="btn-preset">Pause Stream</button>
+                    <button type="button" id="syncVitalsBtn" class="btn-sync">Sync Vitals to Form</button>
+                </div>
+            </div>
+
+            <div class="telemetry-grid">
+                <div class="ecg-canvas-box">
+                    <div class="ecg-box-label">Lead II ECG (Simulated)</div>
+                    <canvas id="ecgCanvas" width="620" height="96"></canvas>
+                </div>
+                <div class="vitals-cards">
+                    <div class="vital-card">
+                        <span class="vital-lbl">Heart Rate</span>
+                        <span class="vital-val" id="liveBpm">74 <small>bpm</small></span>
+                        <span class="vital-status status-ok" id="bpmStatus">Normal Sinus</span>
+                    </div>
+                    <div class="vital-card">
+                        <span class="vital-lbl">Resting BP</span>
+                        <span class="vital-val" id="liveBp">122 <small>mmHg</small></span>
+                        <span class="vital-status status-ok" id="bpStatus">Optimal</span>
+                    </div>
+                    <div class="vital-card">
+                        <span class="vital-lbl">SpO2</span>
+                        <span class="vital-val" id="liveSpo2">98 <small>%</small></span>
+                        <span class="vital-status status-ok" id="spo2Status">Normal</span>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- Main Dashboard Grid -->
         <main class="dashboard-grid">
@@ -70,7 +123,7 @@
                     <div class="input-category">
                         <div class="category-header">
                             <span class="cat-icon">👤</span>
-                            <h3>Demographics & Glucose</h3>
+                            <h3>Demographics &amp; Glucose</h3>
                         </div>
                         <div class="fields-grid">
                             <div class="input-field">
@@ -90,10 +143,10 @@
                             </div>
 
                             <div class="input-field">
-                                <label for="FastingBS">Fasting Blood Sugar > 120 mg/dl</label>
+                                <label for="FastingBS">Fasting Blood Sugar &gt; 120 mg/dl</label>
                                 <select id="FastingBS" name="FastingBS" required>
-                                    <option value="0">Normal (≤ 120 mg/dl)</option>
-                                    <option value="1">Elevated (> 120 mg/dl)</option>
+                                    <option value="0">Normal (&le; 120 mg/dl)</option>
+                                    <option value="1">Elevated (&gt; 120 mg/dl)</option>
                                 </select>
                             </div>
                         </div>
@@ -103,7 +156,7 @@
                     <div class="input-category">
                         <div class="category-header">
                             <span class="cat-icon">🩺</span>
-                            <h3>Vitals & Circulation</h3>
+                            <h3>Vitals &amp; Circulation</h3>
                         </div>
                         <div class="fields-grid">
                             <div class="input-field">
@@ -136,7 +189,7 @@
                     <div class="input-category">
                         <div class="category-header">
                             <span class="cat-icon">📊</span>
-                            <h3>ECG & Exercise Testing</h3>
+                            <h3>ECG &amp; Exercise Testing</h3>
                         </div>
                         <div class="fields-grid">
                             <div class="input-field">
@@ -196,7 +249,7 @@
             <section class="glass-card results-panel" id="resultsPanel">
                 <div class="card-title-bar">
                     <h2>Diagnostic Output</h2>
-                    <span class="live-tag">Live ML Inference</span>
+                    <span class="live-tag">Explainable ML</span>
                 </div>
 
                 <!-- Initial Idle State -->
@@ -206,7 +259,7 @@
                         <span>🫀</span>
                     </div>
                     <h3>Ready for Analysis</h3>
-                    <p>Provide patient clinical data and click <strong>Run Diagnostic Assessment</strong> to trigger ML classification.</p>
+                    <p>Provide patient clinical data (or sync from the Virtual Vitals Monitor) and click <strong>Run Diagnostic Assessment</strong>.</p>
                 </div>
 
                 <!-- Loading State -->
@@ -215,7 +268,7 @@
                         <div class="radar-sweep"></div>
                     </div>
                     <h3>Processing Pipeline</h3>
-                    <p>Applying median imputation, feature scaling & running SVM kernel inference...</p>
+                    <p>Running KNN imputation, clinical feature engineering &amp; calibrated inference...</p>
                 </div>
 
                 <!-- Completed Result Content -->
@@ -247,12 +300,21 @@
                         </div>
                         <div class="report-row">
                             <span class="report-lbl">Classification Model</span>
-                            <span class="report-val">Support Vector Machine (RBF)</span>
+                            <span class="report-val" id="reportModel">--</span>
                         </div>
                         <div class="report-row">
                             <span class="report-lbl">Pipeline Validation</span>
                             <span class="report-val">Strict Feature Schema ✅</span>
                         </div>
+                    </div>
+
+                    <!-- Per-Patient Explainability -->
+                    <div class="explain-box" id="explainBox">
+                        <div class="explain-header">
+                            <h4>Top Biomarker Risk Drivers</h4>
+                            <span class="explain-sub">Impact vs. population baseline</span>
+                        </div>
+                        <div id="riskFactorsList" class="risk-factors-list"></div>
                     </div>
 
                     <!-- Medical Disclaimer -->
@@ -266,8 +328,25 @@
             </section>
         </main>
 
+        <!-- Assessment History Panel -->
+        <section class="glass-card history-panel">
+            <div class="history-header">
+                <div>
+                    <h2>Recent Assessments</h2>
+                    <p>Stored locally in your browser session for quick comparison.</p>
+                </div>
+                <div class="history-actions">
+                    <button type="button" id="exportHistoryBtn" class="btn-preset">Export JSON</button>
+                    <button type="button" id="clearHistoryBtn" class="btn-preset">Clear</button>
+                </div>
+            </div>
+            <div id="historyList" class="history-list">
+                <p class="history-empty">No assessments recorded yet. Run a diagnostic prediction to log it here.</p>
+            </div>
+        </section>
+
         <footer class="footer">
-            <p>CardioVision AI Engine • Machine Learning & Full-Stack Medical Analytics System</p>
+            <p>CardioVision AI Engine • Calibrated Machine Learning &amp; Clinical Telemetry Analytics</p>
         </footer>
     </div>
 
