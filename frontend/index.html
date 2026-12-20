@@ -228,45 +228,44 @@
 
                 <!-- Result Content -->
                 <div id="resultContent" class="result-content hidden">
-                    <div class="gauge-summary">
-                        <div class="svg-gauge-wrapper">
-                            <svg class="gauge-svg" viewBox="0 0 160 160">
-                                <circle class="gauge-bg" cx="80" cy="80" r="65"></circle>
-                                <circle class="gauge-fill" id="gaugeCircle" cx="80" cy="80" r="65" stroke-dasharray="408" stroke-dashoffset="408"></circle>
-                            </svg>
-                            <div class="gauge-center">
-                                <span class="gauge-val" id="gaugePercentage">0%</span>
-                                <span class="gauge-lbl">Risk Score</span>
+                    <div class="score-header">
+                        <div class="score-top-row">
+                            <div>
+                                <span class="score-kicker">Estimated Cardiac Risk</span>
+                                <div class="score-number-row">
+                                    <span class="score-val" id="gaugePercentage">0%</span>
+                                    <span class="risk-pill" id="riskBadge">--</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="gauge-meta">
-                            <div class="ambient-badge" id="riskBadge">--</div>
-                            <h3 id="resultTitle">--</h3>
+                        <div class="score-bar-track">
+                            <div class="score-bar-fill" id="scoreBarFill"></div>
+                        </div>
+                        <p class="score-title" id="resultTitle">--</p>
+                    </div>
+
+                    <div class="meta-rows">
+                        <div class="meta-row">
+                            <span class="meta-lbl">Classification</span>
+                            <span class="meta-val" id="reportDecision">--</span>
+                        </div>
+                        <div class="meta-row">
+                            <span class="meta-lbl">Model</span>
+                            <span class="meta-val" id="reportModel">--</span>
                         </div>
                     </div>
 
-                    <div class="summary-table">
-                        <div class="summary-row">
-                            <span class="summary-lbl">Classification</span>
-                            <span class="summary-val" id="reportDecision">--</span>
-                        </div>
-                        <div class="summary-row">
-                            <span class="summary-lbl">Model Engine</span>
-                            <span class="summary-val" id="reportModel">--</span>
-                        </div>
-                    </div>
-
-                    <div class="explain-box" id="explainBox">
-                        <div class="explain-header">
-                            <h4>Top Biomarker Risk Drivers</h4>
-                            <span class="explain-sub">vs. population baseline</span>
+                    <div class="drivers-section" id="explainBox">
+                        <div class="drivers-header">
+                            <h4>Key Contributing Factors</h4>
+                            <span class="drivers-sub">vs. baseline</span>
                         </div>
                         <div id="riskFactorsList" class="risk-factors-list"></div>
                     </div>
 
-                    <div class="clinical-notice">
-                        <strong>Educational Disclaimer:</strong> For research and demonstration only. Not a substitute for professional medical diagnosis.
-                    </div>
+                    <p class="result-footnote">
+                        Note: For educational and research demonstration only; not a substitute for clinical diagnosis.
+                    </p>
                 </div>
             </section>
         </main>

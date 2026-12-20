@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadingState = document.getElementById('loadingState');
     const resultContent = document.getElementById('resultContent');
 
-    const gaugeCircle = document.getElementById('gaugeCircle');
+    const scoreBarFill = document.getElementById('scoreBarFill');
     const gaugePercentage = document.getElementById('gaugePercentage');
     const riskBadge = document.getElementById('riskBadge');
     const resultTitle = document.getElementById('resultTitle');
@@ -185,29 +185,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const probPct = Math.round(prob * 100);
         const riskLevel = data.risk_level;
 
-        gaugeCircle.style.strokeDashoffset = CIRCUMFERENCE;
+        scoreBarFill.style.width = '0%';
         setTimeout(() => {
-            gaugeCircle.style.strokeDashoffset = CIRCUMFERENCE - (prob * CIRCUMFERENCE);
-        }, 100);
+            scoreBarFill.style.width = `${probPct}%`;
+        }, 60);
 
-        riskBadge.className = 'ambient-badge';
+        riskBadge.className = 'risk-pill';
         if (data.prediction === 1 || prob >= 0.5) {
             if (prob >= 0.7) {
                 riskBadge.classList.add('badge-high');
-                gaugeCircle.style.stroke = 'var(--risk-high)';
-                resultTitle.textContent = 'High Cardiac Risk Detected';
+                scoreBarFill.style.backgroundColor = 'var(--risk-high)';
+                resultTitle.textContent = 'Elevated cardiovascular risk indicators present.';
             } else {
                 riskBadge.classList.add('badge-mod');
-                gaugeCircle.style.stroke = 'var(--risk-mod)';
-                resultTitle.textContent = 'Moderate Cardiac Risk Detected';
+                scoreBarFill.style.backgroundColor = 'var(--risk-mod)';
+                resultTitle.textContent = 'Moderate cardiovascular risk indicators present.';
             }
-            reportDecision.textContent = 'Positive (Elevated Cardiac Risk)';
+            reportDecision.textContent = 'Positive';
             reportDecision.style.color = prob >= 0.7 ? 'var(--risk-high)' : 'var(--risk-mod)';
         } else {
             riskBadge.classList.add('badge-low');
-            gaugeCircle.style.stroke = 'var(--risk-low)';
-            resultTitle.textContent = 'Low Cardiac Risk Detected';
-            reportDecision.textContent = 'Negative (Normal Biomarkers)';
+            scoreBarFill.style.backgroundColor = 'var(--risk-low)';
+            resultTitle.textContent = 'Biomarkers within low-risk range.';
+            reportDecision.textContent = 'Negative';
             reportDecision.style.color = 'var(--risk-low)';
         }
 
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gaugePercentage.textContent = `${probPct}%`;
         reportModel.textContent = data.model_used || 'Calibrated ML Pipeline';
 
-        const factors = data.risk_factors || [];
+        const factors = (data.risk_factors || []).slice(0, 4);
         const maxImpact = Math.max(...factors.map((f) => Math.abs(f.impact)), 1);
         riskFactorsList.innerHTML = factors.map((f) => {
             const isPos = f.impact >= 0;
