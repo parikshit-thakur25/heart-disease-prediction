@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         landingView.classList.toggle('hidden', isConsole);
         consoleView.classList.toggle('hidden', !isConsole);
         navOverviewBtn.classList.toggle('active', !isConsole);
-        navConsoleBtn.classList.toggle('active', isConsole);
+        if (navConsoleBtn) navConsoleBtn.classList.toggle('active', isConsole);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         showView('landing');
     });
-    navConsoleBtn.addEventListener('click', () => showView('console'));
+    if (navConsoleBtn) navConsoleBtn.addEventListener('click', () => showView('console'));
     launchConsoleBtn.addEventListener('click', () => showView('console'));
 
     function loadSampleProfile() {
