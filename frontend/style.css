@@ -142,7 +142,7 @@ body {
 }
 
 .brand-name {
-    font-size: 1.1rem;
+    font-size: 1.22rem;
     font-weight: 700;
     letter-spacing: -0.02em;
 }
@@ -163,9 +163,9 @@ body {
     border: none;
     color: var(--text-muted);
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    padding: 0.45rem 0.85rem;
+    padding: 0.48rem 0.9rem;
     border-radius: 6px;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
@@ -189,9 +189,9 @@ body {
     border: 1px solid var(--border-strong);
     color: var(--text-main);
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    padding: 0.42rem 0.75rem;
+    padding: 0.44rem 0.8rem;
     border-radius: 6px;
     cursor: pointer;
     margin-left: 0.25rem;
@@ -240,33 +240,33 @@ body {
 }
 
 .hero-title {
-    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+    font-size: clamp(2rem, 3.8vw, 2.85rem);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.16;
-    max-width: 660px;
-    margin-bottom: 0.75rem;
+    line-height: 1.15;
+    max-width: 720px;
+    margin-bottom: 0.85rem;
 }
 
 .hero-desc {
-    font-size: 0.96rem;
+    font-size: 1.08rem;
     color: var(--text-muted);
-    max-width: 560px;
-    margin-bottom: 1.35rem;
+    max-width: 600px;
+    margin-bottom: 1.5rem;
 }
 
 .hero-cta-row {
     display: flex;
-    gap: 0.7rem;
+    gap: 0.75rem;
     flex-wrap: wrap;
     justify-content: center;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
 }
 
 .btn-hero {
     width: auto !important;
-    padding: 0.7rem 1.25rem !important;
-    font-size: 0.88rem !important;
+    padding: 0.78rem 1.4rem !important;
+    font-size: 0.96rem !important;
 }
 
 .hero-metrics {
@@ -287,13 +287,13 @@ body {
 
 .metric-val {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.45rem;
+    font-size: 1.65rem;
     font-weight: 700;
     color: var(--text-main);
 }
 
 .metric-lbl {
-    font-size: 0.76rem;
+    font-size: 0.84rem;
     color: var(--text-muted);
     font-weight: 500;
 }
@@ -350,13 +350,13 @@ body {
 }
 
 .panel-header h2 {
-    font-size: 1rem;
+    font-size: 1.12rem;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
 .panel-sub {
-    font-size: 0.8rem;
+    font-size: 0.88rem;
     color: var(--text-muted);
     margin-top: 0.15rem;
 }
@@ -439,7 +439,7 @@ body {
 }
 
 .field label {
-    font-size: 0.78rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: var(--text-secondary);
 }
@@ -456,8 +456,8 @@ body {
     background: var(--bg-surface);
     border: 1px solid var(--border-strong);
     border-radius: 6px;
-    padding: 0.52rem 0.7rem;
-    font-size: 0.86rem;
+    padding: 0.56rem 0.75rem;
+    font-size: 0.94rem;
     font-family: inherit;
     color: var(--text-main);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;

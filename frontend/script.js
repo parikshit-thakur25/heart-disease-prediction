@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch('/api/model-info');
             if (!res.ok) return;
             const info = await res.json();
-            if (info.selected_model) {
+            if (info.selected_model && engineNameBadge) {
                 engineNameBadge.textContent = `Calibrated ${info.selected_model} Engine`;
             }
             if (info.test_metrics) {
