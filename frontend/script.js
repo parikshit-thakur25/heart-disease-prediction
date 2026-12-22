@@ -8,22 +8,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const landingView = document.getElementById('landingView');
     const consoleView = document.getElementById('consoleView');
     const navOverviewBtn = document.getElementById('navOverviewBtn');
-    const navConsoleBtn = document.getElementById('navConsoleBtn');
     const brandHomeLink = document.getElementById('brandHomeLink');
     const launchConsoleBtn = document.getElementById('launchConsoleBtn');
-    const launchSampleBtn = document.getElementById('launchSampleBtn');
 
     const form = document.getElementById('predictionForm');
     const submitBtn = document.getElementById('submitBtn');
     const submitSpinner = document.getElementById('submitSpinner');
     const submitBtnText = document.getElementById('submitBtnText');
-    const sampleDataBtn = document.getElementById('sampleDataBtn');
+    const lowRiskSampleBtn = document.getElementById('lowRiskSampleBtn');
+    const highRiskSampleBtn = document.getElementById('highRiskSampleBtn');
     const resetFormBtn = document.getElementById('resetFormBtn');
-    const formErrorBanner = document.getElementById('formErrorBanner');
 
-    const initialState = document.getElementById('initialState');
-    const loadingState = document.getElementById('loadingState');
-    const resultContent = document.getElementById('resultContent');
+    // Mutually Exclusive Diagnostic Output States
+    const stateIdle = document.getElementById('stateIdle');
+    const stateLoading = document.getElementById('stateLoading');
+    const stateError = document.getElementById('stateError');
+    const stateSuccess = document.getElementById('stateSuccess');
+
+    const loadingSubtext = document.getElementById('loadingSubtext');
+    const errorCardMessage = document.getElementById('errorCardMessage');
+    const retryAssessmentBtn = document.getElementById('retryAssessmentBtn');
 
     const scoreBarFill = document.getElementById('scoreBarFill');
     const gaugePercentage = document.getElementById('gaugePercentage');
@@ -31,14 +35,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const driversSub = document.getElementById('driversSub');
     const riskFactorsList = document.getElementById('riskFactorsList');
 
-    const engineNameBadge = document.getElementById('engineNameBadge');
     const engineAucBadge = document.getElementById('engineAucBadge');
     const engineAccBadge = document.getElementById('engineAccBadge');
     const engineRecallBadge = document.getElementById('engineRecallBadge');
     const toastContainer = document.getElementById('toastContainer');
 
-    const CIRCUMFERENCE = 408.4;
     const THEME_KEY = 'cardiovision_theme';
+
+    const NUMERIC_RULES = {
+        Age: { min: 18, max: 120, integer: true, label: 'Age' },
+        RestingBP: { min: 60, max: 250, integer: false, label: 'Resting BP' },
+        Cholesterol: { min: 80, max: 600, integer: false, label: 'Cholesterol' },
+        MaxHR: { min: 50, max: 220, integer: true, label: 'Maximum Heart Rate' },
+        Oldpeak: { min: -2.0, max: 10.0, integer: false, label: 'ST Depression (Oldpeak)' },
+    };
+
+    const PRESETS = {
+        low: {
+            Age: 42, Sex: 'F', FastingBS: '0', RestingBP: 118,
+            Cholesterol: 195, MaxHR: 172, ChestPainType: 'ATA',
+            RestingECG: 'Normal', ExerciseAngina: 'N', Oldpeak: 0.0, ST_Slope: 'Up'
+        },
+        high: {
+            Age: 58, Sex: 'M', FastingBS: '1', RestingBP: 145,
+            Cholesterol: 260, MaxHR: 110, ChestPainType: 'ASY',
+            RestingECG: 'ST', ExerciseAngina: 'Y', Oldpeak: 2.5, ST_Slope: 'Flat'
+        }
+    };
+
+    let coldStartTimer = null;
 
     function showToast(message, type = 'success') {
         const toast = document.createElement('div');
@@ -46,6 +71,28 @@ document.addEventListener('DOMContentLoaded', () => {
         toast.textContent = message;
         toastContainer.appendChild(toast);
         setTimeout(() => toast.remove(), 3500);
+    }
+
+    // Mutually Exclusive State Machine: idle | loading | success | error
+    function setDiagnosticState(state, detail = '') {
+        if (coldStartTimer) {
+            clearTimeout(coldStartTimer);
+            coldStartTimer = null;
+        }
+
+        stateIdle.classList.toggle('hidden', state !== 'idle');
+        stateLoading.classList.toggle('hidden', state !== 'loading');
+        stateError.classList.toggle('hidden', state !== 'error');
+        stateSuccess.classList.toggle('hidden', state !== 'success');
+
+        if (state === 'loading') {
+            loadingSubtext.textContent = 'Running calibrated model inference...';
+            coldStartTimer = setTimeout(() => {
+                loadingSubtext.textContent = 'Waking up inference server on Render (~20–30s on first request)...';
+            }, 4000);
+        } else if (state === 'error') {
+            errorCardMessage.textContent = detail || 'Unable to complete assessment. Please check your inputs and try again.';
+        }
     }
 
     // Theme Management (Light / Dark)
@@ -66,13 +113,12 @@ document.addEventListener('DOMContentLoaded', () => {
         applyTheme(next);
     });
 
-    // View Switching (Overview Landing <-> Diagnostic Console)
+    // View Switching (Overview <-> Diagnostic Console)
     function showView(view) {
         const isConsole = view === 'console';
         landingView.classList.toggle('hidden', isConsole);
         consoleView.classList.toggle('hidden', !isConsole);
         navOverviewBtn.classList.toggle('active', !isConsole);
-        if (navConsoleBtn) navConsoleBtn.classList.toggle('active', isConsole);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -81,117 +127,104 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         showView('landing');
     });
-    if (navConsoleBtn) navConsoleBtn.addEventListener('click', () => showView('console'));
     launchConsoleBtn.addEventListener('click', () => showView('console'));
 
-    function loadSampleProfile() {
-        const sampleProfiles = [
-            {
-                Age: 58, Sex: 'M', FastingBS: '1', RestingBP: 145,
-                Cholesterol: 260, MaxHR: 110, ChestPainType: 'ASY',
-                RestingECG: 'ST', ExerciseAngina: 'Y', Oldpeak: 2.5, ST_Slope: 'Flat'
-            },
-            {
-                Age: 42, Sex: 'F', FastingBS: '0', RestingBP: 120,
-                Cholesterol: 210, MaxHR: 170, ChestPainType: 'ATA',
-                RestingECG: 'Normal', ExerciseAngina: 'N', Oldpeak: 0.0, ST_Slope: 'Up'
+    // Real-Time Field-Level Validation
+    function validateField(input) {
+        const rule = NUMERIC_RULES[input.name];
+        const errEl = document.getElementById(`err-${input.name}`);
+        const raw = String(input.value).trim();
+
+        if (raw === '') {
+            input.classList.add('input-invalid');
+            if (errEl) errEl.textContent = `${rule ? rule.label : input.name} is required.`;
+            return false;
+        }
+
+        if (rule) {
+            const num = Number(raw);
+            if (!Number.isFinite(num)) {
+                input.classList.add('input-invalid');
+                if (errEl) errEl.textContent = `Enter a valid number.`;
+                return false;
             }
-        ];
-        const sample = sampleProfiles[Math.floor(Math.random() * sampleProfiles.length)];
-        Object.keys(sample).forEach((key) => {
-            const input = document.getElementById(key);
-            if (input) {
-                input.value = sample[key];
-                input.classList.remove('input-invalid');
+            if (rule.integer && !Number.isInteger(num)) {
+                input.classList.add('input-invalid');
+                if (errEl) errEl.textContent = `Must be a whole number.`;
+                return false;
             }
-        });
-        showToast('Loaded sample clinical profile.');
+            if (num < rule.min || num > rule.max) {
+                input.classList.add('input-invalid');
+                if (errEl) errEl.textContent = `Must be between ${rule.min} and ${rule.max}.`;
+                return false;
+            }
+        }
+
+        input.classList.remove('input-invalid');
+        if (errEl) errEl.textContent = '';
+        return true;
     }
 
-    function showFormError(msg) {
-        if (!formErrorBanner) return;
-        formErrorBanner.textContent = msg;
-        formErrorBanner.classList.remove('hidden');
+    function clearAllFieldErrors() {
+        form.querySelectorAll('.input-invalid').forEach((el) => el.classList.remove('input-invalid'));
+        form.querySelectorAll('.field-error').forEach((el) => { el.textContent = ''; });
     }
 
-    function clearFormError() {
-        if (!formErrorBanner) return;
-        formErrorBanner.textContent = '';
-        formErrorBanner.classList.add('hidden');
-    }
-
-    sampleDataBtn.addEventListener('click', () => {
-        clearFormError();
-        loadSampleProfile();
+    Object.keys(NUMERIC_RULES).forEach((name) => {
+        const input = document.getElementById(name);
+        if (!input) return;
+        input.addEventListener('input', () => validateField(input));
+        input.addEventListener('blur', () => validateField(input));
     });
 
-    if (resetFormBtn) {
-        resetFormBtn.addEventListener('click', () => {
-            form.reset();
-            clearFormError();
-            form.querySelectorAll('.input-invalid').forEach((el) => el.classList.remove('input-invalid'));
-            resultContent.classList.add('hidden');
-            loadingState.classList.add('hidden');
-            initialState.classList.remove('hidden');
-            showToast('Form cleared.');
+    // Two-Tier Sample Presets
+    function applyPreset(presetKey, label) {
+        const sample = PRESETS[presetKey];
+        Object.keys(sample).forEach((key) => {
+            const input = document.getElementById(key);
+            if (input) input.value = sample[key];
         });
+        clearAllFieldErrors();
+        setDiagnosticState('idle');
+        showToast(`Loaded ${label} profile.`);
     }
 
-    if (launchSampleBtn) {
-        launchSampleBtn.addEventListener('click', () => {
-            showView('console');
-            loadSampleProfile();
-        });
-    }
+    lowRiskSampleBtn.addEventListener('click', () => applyPreset('low', 'Low-Risk Sample'));
+    highRiskSampleBtn.addEventListener('click', () => applyPreset('high', 'High-Risk Sample'));
 
-    // Load live model metadata
-    async function loadModelInfo() {
+    resetFormBtn.addEventListener('click', () => {
+        form.reset();
+        clearAllFieldErrors();
+        setDiagnosticState('idle');
+        showToast('Form cleared.');
+    });
+
+    // Pre-warm Render container & load live model metrics
+    async function warmupAndLoadModelInfo() {
+        fetch('/health').catch(() => {});
         try {
             const res = await fetch('/api/model-info');
             if (!res.ok) return;
             const info = await res.json();
-            if (info.selected_model && engineNameBadge) {
-                engineNameBadge.textContent = `Calibrated ${info.selected_model} Engine`;
-            }
             if (info.test_metrics) {
                 engineAccBadge.textContent = `${(info.test_metrics.accuracy * 100).toFixed(1)}%`;
                 engineAucBadge.textContent = `${(info.test_metrics.roc_auc * 100).toFixed(1)}%`;
                 engineRecallBadge.textContent = `${(info.test_metrics.recall * 100).toFixed(1)}%`;
             }
         } catch {
-            // Keep defaults if offline
+            // Keep static defaults if offline
         }
     }
 
-    // Form Submission with strict numeric bounds & timeout handling
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        clearFormError();
-
-        const requiredInputs = form.querySelectorAll('input[required], select[required]');
-        const errors = [];
-
-        requiredInputs.forEach((el) => {
-            const raw = String(el.value).trim();
-            let invalid = raw === '';
-            if (!invalid && el.type === 'number') {
-                const num = Number(raw);
-                const min = el.min !== '' ? Number(el.min) : -Infinity;
-                const max = el.max !== '' ? Number(el.max) : Infinity;
-                if (Number.isNaN(num) || num < min || num > max) {
-                    invalid = true;
-                    const label = form.querySelector(`label[for="${el.id}"]`)?.textContent || el.name;
-                    errors.push(`${label} (${min}–${max})`);
-                }
-            } else if (invalid) {
-                const label = form.querySelector(`label[for="${el.id}"]`)?.textContent || el.name;
-                errors.push(`${label} is required`);
-            }
-            el.classList.toggle('input-invalid', invalid);
+    async function runPrediction() {
+        let allValid = true;
+        Object.keys(NUMERIC_RULES).forEach((name) => {
+            const input = document.getElementById(name);
+            if (input && !validateField(input)) allValid = false;
         });
 
-        if (errors.length > 0) {
-            showFormError(`Please check: ${errors.join(', ')}.`);
+        if (!allValid) {
+            setDiagnosticState('error', 'Please fix the highlighted fields before running the assessment.');
             return;
         }
 
@@ -199,15 +232,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const payload = {};
         formData.forEach((value, key) => { payload[key] = value; });
 
-        initialState.classList.add('hidden');
-        resultContent.classList.add('hidden');
-        loadingState.classList.remove('hidden');
+        setDiagnosticState('loading');
         submitBtn.disabled = true;
-        if (submitSpinner) submitSpinner.classList.remove('hidden');
-        if (submitBtnText) submitBtnText.textContent = 'Running Assessment...';
+        submitSpinner.classList.remove('hidden');
+        submitBtnText.textContent = 'Running Assessment...';
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        const timeoutId = setTimeout(() => controller.abort(), 35000);
 
         try {
             const response = await fetch('/api/predict', {
@@ -219,35 +250,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await response.json();
             if (!response.ok || data.status !== 'success') {
-                throw new Error(data.errors ? data.errors.join(' | ') : (data.message || 'Prediction failed'));
+                if (data.fields) {
+                    Object.entries(data.fields).forEach(([field, reason]) => {
+                        const input = document.getElementById(field);
+                        const errEl = document.getElementById(`err-${field}`);
+                        if (input) input.classList.add('input-invalid');
+                        if (errEl) errEl.textContent = reason;
+                    });
+                    throw new Error(Object.values(data.fields).join(' '));
+                }
+                throw new Error(data.message || data.error || 'Prediction failed.');
             }
 
             renderResult(data);
         } catch (error) {
             const msg = error.name === 'AbortError'
-                ? 'Request timed out (server may be waking up). Please try again.'
+                ? 'Request timed out after 35s while waiting for the server. Please retry.'
                 : error.message;
-            showFormError(`Diagnostic Error: ${msg}`);
-            showToast(`Diagnostic Error: ${msg}`, 'error');
-            initialState.classList.remove('hidden');
+            setDiagnosticState('error', msg);
         } finally {
             clearTimeout(timeoutId);
-            loadingState.classList.add('hidden');
             submitBtn.disabled = false;
-            if (submitSpinner) submitSpinner.classList.add('hidden');
-            if (submitBtnText) submitBtnText.textContent = 'Run Diagnostic Assessment';
+            submitSpinner.classList.add('hidden');
+            submitBtnText.textContent = 'Run Diagnostic Assessment';
         }
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runPrediction();
     });
+
+    retryAssessmentBtn.addEventListener('click', runPrediction);
 
     function renderResult(data) {
         const prob = data.probability;
         const probPct = Math.round(prob * 100);
-        const riskLevel = data.risk_level;
+
+        setDiagnosticState('success');
 
         scoreBarFill.style.width = '0%';
         setTimeout(() => {
             scoreBarFill.style.width = `${probPct}%`;
-        }, 60);
+        }, 50);
 
         riskBadge.className = 'risk-pill';
         if (prob >= 0.7) {
@@ -261,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
             scoreBarFill.style.backgroundColor = 'var(--risk-low)';
         }
 
-        riskBadge.textContent = riskLevel;
+        riskBadge.textContent = data.risk_level;
         gaugePercentage.textContent = `${probPct}%`;
         if (driversSub && data.baseline_percentage != null) {
             driversSub.textContent = `vs. ${data.baseline_percentage}% baseline`;
@@ -285,8 +330,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
         }).join('');
-
-        resultContent.classList.remove('hidden');
     }
 
     function initNetworkBackground() {
@@ -355,6 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(tick);
     }
 
-    loadModelInfo();
+    setDiagnosticState('idle');
+    warmupAndLoadModelInfo();
     initNetworkBackground();
 });

@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import sys
 import joblib
@@ -44,14 +45,17 @@ FEATURE_RANGES = {
     'RestingBP': (60, 250),
     'Cholesterol': (80, 600),
     'MaxHR': (50, 220),
-    'Oldpeak': (0.0, 10.0),
-    'FastingBS': (0, 1),
+    'Oldpeak': (-2.0, 10.0),
+    'FastingBS': ['0', '1'],
     'Sex': ['M', 'F'],
     'ChestPainType': ['TA', 'ATA', 'NAP', 'ASY'],
     'RestingECG': ['Normal', 'ST', 'LVH'],
     'ExerciseAngina': ['Y', 'N'],
     'ST_Slope': ['Up', 'Flat', 'Down']
 }
+
+INT_FEATURES = {'Age', 'MaxHR'}
+FLOAT_FEATURES = {'RestingBP', 'Cholesterol', 'Oldpeak'}
 
 FEATURE_LABELS = {
     'Age': 'Age',
@@ -107,37 +111,61 @@ def format_feature_value(feat, raw_val):
 
 def validate_input(data):
     """
-    Validates payload dictionary against expected types, ranges, and categorical values.
+    Validates payload dictionary against strict clinical bounds, types, and categories.
+    Returns a dict mapping invalid field_name -> clear error reason.
     """
-    errors = []
-    for feat in FEATURE_RANGES:
-        if feat not in data or str(data[feat]).strip() == '':
-            errors.append(f"Missing required field: '{feat}'")
+    field_errors = {}
+    if not isinstance(data, dict):
+        return {"payload": "Request body must be a JSON object."}
+
+    for feat, rule in FEATURE_RANGES.items():
+        if feat not in data or data[feat] is None or str(data[feat]).strip() == '':
+            field_errors[feat] = f"{FEATURE_LABELS.get(feat, feat)} is required."
             continue
 
         val = data[feat]
-        if feat in ['Age', 'RestingBP', 'Cholesterol', 'MaxHR', 'Oldpeak', 'FastingBS']:
+        if feat in INT_FEATURES:
             try:
+                if isinstance(val, bool):
+                    raise ValueError("Boolean not allowed")
                 num_val = float(val)
-                min_v, max_v = FEATURE_RANGES[feat]
-                if not (min_v <= num_val <= max_v):
-                    errors.append(f"{FEATURE_LABELS.get(feat, feat)} must be between {min_v} and {max_v}.")
+                if not math.isfinite(num_val) or not num_val.is_integer():
+                    field_errors[feat] = f"{FEATURE_LABELS[feat]} must be a whole number."
+                    continue
+                int_val = int(num_val)
+                min_v, max_v = rule
+                if not (min_v <= int_val <= max_v):
+                    field_errors[feat] = f"{FEATURE_LABELS[feat]} must be between {min_v} and {max_v}."
             except (ValueError, TypeError):
-                errors.append(f"{FEATURE_LABELS.get(feat, feat)} must be a valid number.")
+                field_errors[feat] = f"{FEATURE_LABELS[feat]} must be a valid integer."
+        elif feat in FLOAT_FEATURES:
+            try:
+                if isinstance(val, bool):
+                    raise ValueError("Boolean not allowed")
+                num_val = float(val)
+                if not math.isfinite(num_val):
+                    field_errors[feat] = f"{FEATURE_LABELS[feat]} must be a finite number."
+                    continue
+                min_v, max_v = rule
+                if not (min_v <= num_val <= max_v):
+                    field_errors[feat] = f"{FEATURE_LABELS[feat]} must be between {min_v} and {max_v}."
+            except (ValueError, TypeError):
+                field_errors[feat] = f"{FEATURE_LABELS[feat]} must be a valid number."
         else:
-            allowed = FEATURE_RANGES[feat]
-            if str(val).strip() not in allowed:
-                errors.append(f"{FEATURE_LABELS.get(feat, feat)} must be one of {allowed}.")
+            str_val = str(val).strip()
+            if feat == 'FastingBS' and isinstance(val, (int, float)) and not isinstance(val, bool):
+                if val in (0, 1):
+                    str_val = str(int(val))
+            if str_val not in rule:
+                field_errors[feat] = f"{FEATURE_LABELS[feat]} must be one of {rule}."
 
-    return errors
+    return field_errors
 
 
 def compute_risk_factors(model, input_df, base_prob, baselines):
     """
     Computes deterministic Shapley-style additive feature attributions across all 11
-    parent clinical features relative to the population baseline, guaranteeing that
-    positive/negative contributions sum to (patient_prob - baseline_prob) and avoid
-    single-feature saturation artifacts.
+    parent clinical features relative to the population baseline.
     """
     if not baselines:
         return [], None
@@ -146,13 +174,12 @@ def compute_risk_factors(model, input_df, base_prob, baselines):
     patient_row = input_df.iloc[0].to_dict()
     baseline_row = {f: baselines.get(f, patient_row[f]) for f in features}
 
-    # Build antithetic permutation coalitions for fast, deterministic Shapley estimation
     rng = np.random.default_rng(42)
     n_perms = 20
     n_feats = len(features)
 
     coalitions = [baseline_row.copy()]
-    step_records = []  # (perm_idx, feat, prev_row_idx, curr_row_idx)
+    step_records = []
 
     for _ in range(n_perms):
         perm = rng.permutation(n_feats)
@@ -203,6 +230,16 @@ def static_files(path):
     return send_from_directory('../frontend', path)
 
 
+@app.route('/health', methods=['GET'])
+def lightweight_health():
+    """Lightweight warmup and health endpoint."""
+    try:
+        get_model_pipeline()
+        return jsonify({"status": "ok", "model_loaded": True}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "model_loaded": False, "error": str(e)}), 500
+
+
 @app.route('/api/health', methods=['GET'])
 def health():
     try:
@@ -239,16 +276,22 @@ def model_info():
 @app.route('/api/predict', methods=['POST'])
 def predict():
     try:
-        data = request.get_json(force=True)
-        if not data:
-            return jsonify({"status": "error", "message": "Invalid or missing JSON payload."}), 400
-
-        validation_errors = validate_input(data)
-        if validation_errors:
+        data = request.get_json(silent=True)
+        if not data or not isinstance(data, dict):
             return jsonify({
                 "status": "error",
+                "error": "Validation failed",
+                "fields": {"payload": "Invalid or missing JSON payload."}
+            }), 422
+
+        field_errors = validate_input(data)
+        if field_errors:
+            return jsonify({
+                "status": "error",
+                "error": "Validation failed",
                 "message": "Validation failed.",
-                "errors": validation_errors
+                "fields": field_errors,
+                "errors": list(field_errors.values()),
             }), 422
 
         model = get_model_pipeline()
@@ -298,6 +341,7 @@ def predict():
     except Exception as e:
         return jsonify({
             "status": "error",
+            "error": "Internal server error",
             "message": "An internal error occurred during prediction inference.",
             "details": str(e)
         }), 500

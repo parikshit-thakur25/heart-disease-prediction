@@ -279,6 +279,31 @@ body {
     border-top: 1px solid var(--border);
 }
 
+.ml-transparency {
+    width: 100%;
+    max-width: 880px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    text-align: left;
+}
+
+.ml-spec h4 {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.3rem;
+}
+
+.ml-spec p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
 .metric-item {
     display: flex;
     flex-direction: column;
@@ -523,6 +548,37 @@ body {
     font-size: 0.74rem;
     color: var(--text-muted);
     margin-top: 0.1rem;
+}
+
+.field-error {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--risk-high);
+    min-height: 0.95rem;
+}
+
+.error-card {
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--risk-high-border);
+    background: var(--risk-high-soft);
+    border-radius: 10px;
+}
+
+.error-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--risk-high);
+}
+
+.error-card p {
+    font-size: 0.84rem;
+    color: var(--text-main);
+    line-height: 1.45;
 }
 
 .field input:focus,
@@ -786,7 +842,7 @@ body {
 
 @media (max-width: 900px) {
     .workspace-grid,
-    .features-row {
+    .ml-transparency {
         grid-template-columns: 1fr;
     }
     .hero-metrics {

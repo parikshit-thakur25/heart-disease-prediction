@@ -33,7 +33,7 @@
                 <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="Toggle dark or light theme">
                     <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                     <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    <span id="themeLabel">Dark</span>
+                    <span id="themeLabel">Light</span>
                 </button>
             </nav>
         </header>
@@ -69,6 +69,22 @@
                         <span class="metric-lbl">Clinical Biomarkers</span>
                     </div>
                 </div>
+
+                <!-- ML Transparency Strip -->
+                <div class="ml-transparency">
+                    <div class="ml-spec">
+                        <h4>Dataset &amp; Features</h4>
+                        <p>918 patient records, 80/20 stratified split, KNN imputation (k=5), and derived cardiac reserve features.</p>
+                    </div>
+                    <div class="ml-spec">
+                        <h4>Calibrated Extra Trees</h4>
+                        <p>Selected across 7 classifiers via 5-fold GridSearchCV with sigmoid probability calibration (0.0945 Brier).</p>
+                    </div>
+                    <div class="ml-spec">
+                        <h4>Shapley Attribution</h4>
+                        <p>Additive per-patient risk drivers computed across all 11 parent biomarkers relative to population baseline.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -82,12 +98,11 @@
                         <p class="panel-sub">Enter 11 clinical biomarkers for calibrated risk stratification.</p>
                     </div>
                     <div class="header-btn-group">
+                        <button type="button" id="lowRiskSampleBtn" class="btn-secondary">Low-Risk Sample</button>
+                        <button type="button" id="highRiskSampleBtn" class="btn-secondary">High-Risk Sample</button>
                         <button type="button" id="resetFormBtn" class="btn-secondary">Reset</button>
-                        <button type="button" id="sampleDataBtn" class="btn-secondary">Load Sample</button>
                     </div>
                 </div>
-
-                <div id="formErrorBanner" class="form-error-banner hidden" role="alert"></div>
 
                 <form id="predictionForm" class="form-body" novalidate>
                     <fieldset class="form-section">
@@ -100,6 +115,7 @@
                                     <span class="unit">yrs</span>
                                 </div>
                                 <span class="field-hint">Range: 18–120 yrs</span>
+                                <span class="field-error" id="err-Age"></span>
                             </div>
 
                             <div class="field">
@@ -129,7 +145,8 @@
                                     <input type="number" id="RestingBP" name="RestingBP" min="60" max="250" step="1" placeholder="120" required>
                                     <span class="unit">mmHg</span>
                                 </div>
-                                <span class="field-hint">Normal: &lt; 120 mmHg</span>
+                                <span class="field-hint">Normal: &lt; 120 mmHg (60–250)</span>
+                                <span class="field-error" id="err-RestingBP"></span>
                             </div>
 
                             <div class="field">
@@ -138,7 +155,8 @@
                                     <input type="number" id="Cholesterol" name="Cholesterol" min="80" max="600" step="1" placeholder="200" required>
                                     <span class="unit">mg/dl</span>
                                 </div>
-                                <span class="field-hint">Desirable: &lt; 200 mg/dl</span>
+                                <span class="field-hint">Desirable: &lt; 200 mg/dl (80–600)</span>
+                                <span class="field-error" id="err-Cholesterol"></span>
                             </div>
 
                             <div class="field">
@@ -148,6 +166,7 @@
                                     <span class="unit">bpm</span>
                                 </div>
                                 <span class="field-hint">Range: 50–220 bpm</span>
+                                <span class="field-error" id="err-MaxHR"></span>
                             </div>
                         </div>
                     </fieldset>
@@ -185,10 +204,11 @@
                             <div class="field">
                                 <label for="Oldpeak">ST Depression (Oldpeak)</label>
                                 <div class="input-group">
-                                    <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="0" max="10" placeholder="0.0" required>
+                                    <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="-2.0" max="10.0" placeholder="0.0" required>
                                     <span class="unit">mm</span>
                                 </div>
-                                <span class="field-hint">Normal: 0–1.0 mm</span>
+                                <span class="field-hint">Normal: 0–1.0 mm (-2.0–10.0)</span>
+                                <span class="field-error" id="err-Oldpeak"></span>
                             </div>
 
                             <div class="field">
@@ -209,7 +229,7 @@
                 </form>
             </section>
 
-            <!-- Right: Diagnostic Output -->
+            <!-- Right: Diagnostic Output (Mutually Exclusive States) -->
             <section class="panel results-panel" id="resultsPanel">
                 <div class="panel-header">
                     <div>
@@ -218,8 +238,8 @@
                     </div>
                 </div>
 
-                <!-- Idle State -->
-                <div id="initialState" class="empty-state">
+                <!-- State 1: Idle -->
+                <div id="stateIdle" class="empty-state">
                     <div class="empty-icon" aria-hidden="true">
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
@@ -229,15 +249,24 @@
                     <p>Enter the clinical biomarkers on the left and click <strong>Run Diagnostic Assessment</strong>.</p>
                 </div>
 
-                <!-- Loading State -->
-                <div id="loadingState" class="empty-state hidden">
+                <!-- State 2: Loading -->
+                <div id="stateLoading" class="empty-state hidden">
                     <div class="spinner"></div>
                     <h3>Evaluating Biomarkers</h3>
-                    <p>Running calibrated model inference...</p>
+                    <p id="loadingSubtext">Running calibrated model inference...</p>
                 </div>
 
-                <!-- Result Content -->
-                <div id="resultContent" class="result-content hidden">
+                <!-- State 3: Error -->
+                <div id="stateError" class="empty-state hidden" role="alert">
+                    <div class="error-card">
+                        <h3>Assessment Failed</h3>
+                        <p id="errorCardMessage">An unexpected error occurred.</p>
+                        <button type="button" id="retryAssessmentBtn" class="btn-secondary">Retry Assessment</button>
+                    </div>
+                </div>
+
+                <!-- State 4: Success -->
+                <div id="stateSuccess" class="result-content hidden">
                     <div class="score-header">
                         <span class="score-kicker">Estimated Cardiac Risk</span>
                         <div class="score-number-row">

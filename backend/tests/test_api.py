@@ -15,7 +15,15 @@ def client():
         yield client
 
 
-def test_health_check(client):
+def test_lightweight_health_check(client):
+    response = client.get('/health')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['status'] == 'ok'
+    assert data['model_loaded'] is True
+
+
+def test_api_health_check(client):
     response = client.get('/api/health')
     assert response.status_code == 200
     data = json.loads(response.data)
@@ -33,30 +41,50 @@ def test_model_info(client):
     assert data['test_metrics']['roc_auc'] > 0.85
 
 
-def test_valid_prediction_with_explainability(client):
-    valid_payload = {
-        "Age": 54,
-        "Sex": "M",
-        "ChestPainType": "ASY",
-        "RestingBP": 140,
-        "Cholesterol": 289,
+def test_low_risk_sample_preset(client):
+    low_risk_payload = {
+        "Age": 42,
+        "Sex": "F",
         "FastingBS": 0,
+        "RestingBP": 118,
+        "Cholesterol": 195,
+        "MaxHR": 172,
+        "ChestPainType": "ATA",
         "RestingECG": "Normal",
-        "MaxHR": 150,
         "ExerciseAngina": "N",
-        "Oldpeak": 1.5,
-        "ST_Slope": "Flat"
+        "Oldpeak": 0.0,
+        "ST_Slope": "Up",
     }
-    response = client.post('/api/predict', data=json.dumps(valid_payload), content_type='application/json')
+    response = client.post('/api/predict', data=json.dumps(low_risk_payload), content_type='application/json')
     assert response.status_code == 200
     data = json.loads(response.data)
     assert data['status'] == 'success'
-    assert 'prediction' in data
-    assert 'label' in data
-    assert 'confidence_percentage' in data
-    assert 'risk_factors' in data
+    assert data['probability'] < 0.30
+    assert data['risk_level'] == 'Low Risk'
     assert len(data['risk_factors']) > 0
-    assert 'impact' in data['risk_factors'][0]
+
+
+def test_high_risk_sample_preset(client):
+    high_risk_payload = {
+        "Age": 58,
+        "Sex": "M",
+        "FastingBS": 1,
+        "RestingBP": 145,
+        "Cholesterol": 260,
+        "MaxHR": 110,
+        "ChestPainType": "ASY",
+        "RestingECG": "ST",
+        "ExerciseAngina": "Y",
+        "Oldpeak": 2.5,
+        "ST_Slope": "Flat",
+    }
+    response = client.post('/api/predict', data=json.dumps(high_risk_payload), content_type='application/json')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['status'] == 'success'
+    assert data['probability'] >= 0.70
+    assert data['risk_level'] == 'High Risk'
+    assert len(data['risk_factors']) > 0
 
 
 def test_invalid_prediction_missing_field(client):
@@ -67,17 +95,18 @@ def test_invalid_prediction_missing_field(client):
     response = client.post('/api/predict', data=json.dumps(invalid_payload), content_type='application/json')
     assert response.status_code == 422
     data = json.loads(response.data)
-    assert data['status'] == 'error'
-    assert 'errors' in data
+    assert data['error'] == 'Validation failed'
+    assert 'fields' in data
+    assert 'RestingBP' in data['fields']
 
 
-def test_invalid_prediction_out_of_range(client):
+def test_invalid_prediction_physiological_bounds_and_category(client):
     invalid_payload = {
-        "Age": 250,
-        "Sex": "M",
+        "Age": 5,
+        "Sex": "X",
         "ChestPainType": "ASY",
-        "RestingBP": 140,
-        "Cholesterol": 289,
+        "RestingBP": 0,
+        "Cholesterol": 0,
         "FastingBS": 0,
         "RestingECG": "Normal",
         "MaxHR": 150,
@@ -88,5 +117,8 @@ def test_invalid_prediction_out_of_range(client):
     response = client.post('/api/predict', data=json.dumps(invalid_payload), content_type='application/json')
     assert response.status_code == 422
     data = json.loads(response.data)
-    assert data['status'] == 'error'
-    assert any("Age" in err for err in data['errors'])
+    assert data['error'] == 'Validation failed'
+    assert 'Age' in data['fields']
+    assert 'Sex' in data['fields']
+    assert 'RestingBP' in data['fields']
+    assert 'Cholesterol' in data['fields']
