@@ -15,7 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const form = document.getElementById('predictionForm');
     const submitBtn = document.getElementById('submitBtn');
+    const submitSpinner = document.getElementById('submitSpinner');
+    const submitBtnText = document.getElementById('submitBtnText');
     const sampleDataBtn = document.getElementById('sampleDataBtn');
+    const resetFormBtn = document.getElementById('resetFormBtn');
+    const formErrorBanner = document.getElementById('formErrorBanner');
 
     const initialState = document.getElementById('initialState');
     const loadingState = document.getElementById('loadingState');
@@ -24,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const scoreBarFill = document.getElementById('scoreBarFill');
     const gaugePercentage = document.getElementById('gaugePercentage');
     const riskBadge = document.getElementById('riskBadge');
+    const driversSub = document.getElementById('driversSub');
     const riskFactorsList = document.getElementById('riskFactorsList');
 
     const engineNameBadge = document.getElementById('engineNameBadge');
@@ -103,7 +108,35 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('Loaded sample clinical profile.');
     }
 
-    sampleDataBtn.addEventListener('click', loadSampleProfile);
+    function showFormError(msg) {
+        if (!formErrorBanner) return;
+        formErrorBanner.textContent = msg;
+        formErrorBanner.classList.remove('hidden');
+    }
+
+    function clearFormError() {
+        if (!formErrorBanner) return;
+        formErrorBanner.textContent = '';
+        formErrorBanner.classList.add('hidden');
+    }
+
+    sampleDataBtn.addEventListener('click', () => {
+        clearFormError();
+        loadSampleProfile();
+    });
+
+    if (resetFormBtn) {
+        resetFormBtn.addEventListener('click', () => {
+            form.reset();
+            clearFormError();
+            form.querySelectorAll('.input-invalid').forEach((el) => el.classList.remove('input-invalid'));
+            resultContent.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            initialState.classList.remove('hidden');
+            showToast('Form cleared.');
+        });
+    }
+
     if (launchSampleBtn) {
         launchSampleBtn.addEventListener('click', () => {
             showView('console');
@@ -130,19 +163,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Form Submission
+    // Form Submission with strict numeric bounds & timeout handling
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        clearFormError();
 
         const requiredInputs = form.querySelectorAll('input[required], select[required]');
-        let hasMissing = false;
+        const errors = [];
+
         requiredInputs.forEach((el) => {
-            const empty = String(el.value).trim() === '';
-            el.classList.toggle('input-invalid', empty);
-            if (empty) hasMissing = true;
+            const raw = String(el.value).trim();
+            let invalid = raw === '';
+            if (!invalid && el.type === 'number') {
+                const num = Number(raw);
+                const min = el.min !== '' ? Number(el.min) : -Infinity;
+                const max = el.max !== '' ? Number(el.max) : Infinity;
+                if (Number.isNaN(num) || num < min || num > max) {
+                    invalid = true;
+                    const label = form.querySelector(`label[for="${el.id}"]`)?.textContent || el.name;
+                    errors.push(`${label} (${min}–${max})`);
+                }
+            } else if (invalid) {
+                const label = form.querySelector(`label[for="${el.id}"]`)?.textContent || el.name;
+                errors.push(`${label} is required`);
+            }
+            el.classList.toggle('input-invalid', invalid);
         });
-        if (hasMissing) {
-            showToast('Please fill in all required clinical fields.', 'error');
+
+        if (errors.length > 0) {
+            showFormError(`Please check: ${errors.join(', ')}.`);
             return;
         }
 
@@ -154,12 +203,18 @@ document.addEventListener('DOMContentLoaded', () => {
         resultContent.classList.add('hidden');
         loadingState.classList.remove('hidden');
         submitBtn.disabled = true;
+        if (submitSpinner) submitSpinner.classList.remove('hidden');
+        if (submitBtnText) submitBtnText.textContent = 'Running Assessment...';
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
 
         try {
             const response = await fetch('/api/predict', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
+                signal: controller.signal
             });
 
             const data = await response.json();
@@ -169,11 +224,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
             renderResult(data);
         } catch (error) {
-            showToast(`Diagnostic Error: ${error.message}`, 'error');
+            const msg = error.name === 'AbortError'
+                ? 'Request timed out (server may be waking up). Please try again.'
+                : error.message;
+            showFormError(`Diagnostic Error: ${msg}`);
+            showToast(`Diagnostic Error: ${msg}`, 'error');
             initialState.classList.remove('hidden');
         } finally {
+            clearTimeout(timeoutId);
             loadingState.classList.add('hidden');
             submitBtn.disabled = false;
+            if (submitSpinner) submitSpinner.classList.add('hidden');
+            if (submitBtnText) submitBtnText.textContent = 'Run Diagnostic Assessment';
         }
     });
 
@@ -188,14 +250,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 60);
 
         riskBadge.className = 'risk-pill';
-        if (data.prediction === 1 || prob >= 0.5) {
-            if (prob >= 0.7) {
-                riskBadge.classList.add('badge-high');
-                scoreBarFill.style.backgroundColor = 'var(--risk-high)';
-            } else {
-                riskBadge.classList.add('badge-mod');
-                scoreBarFill.style.backgroundColor = 'var(--risk-mod)';
-            }
+        if (prob >= 0.7) {
+            riskBadge.classList.add('badge-high');
+            scoreBarFill.style.backgroundColor = 'var(--risk-high)';
+        } else if (prob >= 0.3) {
+            riskBadge.classList.add('badge-mod');
+            scoreBarFill.style.backgroundColor = 'var(--risk-mod)';
         } else {
             riskBadge.classList.add('badge-low');
             scoreBarFill.style.backgroundColor = 'var(--risk-low)';
@@ -203,8 +263,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         riskBadge.textContent = riskLevel;
         gaugePercentage.textContent = `${probPct}%`;
+        if (driversSub && data.baseline_percentage != null) {
+            driversSub.textContent = `vs. ${data.baseline_percentage}% baseline`;
+        }
 
-        const factors = (data.risk_factors || []).slice(0, 4);
+        const factors = (data.risk_factors || []).slice(0, 5);
         const maxImpact = Math.max(...factors.map((f) => Math.abs(f.impact)), 1);
         riskFactorsList.innerHTML = factors.map((f) => {
             const isPos = f.impact >= 0;

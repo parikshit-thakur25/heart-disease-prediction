@@ -43,7 +43,7 @@
 
     --text-main: #f1f5f9;
     --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
+    --text-muted: #9ca3af;
 
     --accent: #8b5cf6;
     --accent-hover: #7c3aed;
@@ -370,6 +370,10 @@ body {
 /* Buttons */
 .btn-primary {
     width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
     background: var(--accent);
     color: #ffffff;
     border: none;
@@ -380,6 +384,32 @@ body {
     font-family: inherit;
     cursor: pointer;
     transition: background 0.15s ease;
+}
+
+.btn-spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+}
+
+.header-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-error-banner {
+    background: var(--risk-high-soft);
+    border: 1px solid var(--risk-high-border);
+    color: var(--risk-high);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -481,11 +511,18 @@ body {
 
 .unit {
     position: absolute;
-    right: 0.65rem;
+    right: 0.7rem;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
+    font-weight: 500;
     color: var(--text-muted);
     pointer-events: none;
+}
+
+.field-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
 }
 
 .field input:focus,
@@ -610,6 +647,14 @@ body {
     width: 0%;
     border-radius: 999px;
     transition: width 0.6s ease, background-color 0.25s ease;
+}
+
+.threshold-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
 }
 
 .score-title {

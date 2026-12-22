@@ -81,10 +81,13 @@
                         <h2>Patient Clinical Intake</h2>
                         <p class="panel-sub">Enter 11 clinical biomarkers for calibrated risk stratification.</p>
                     </div>
-                    <button type="button" id="sampleDataBtn" class="btn-secondary">
-                        Load Sample
-                    </button>
+                    <div class="header-btn-group">
+                        <button type="button" id="resetFormBtn" class="btn-secondary">Reset</button>
+                        <button type="button" id="sampleDataBtn" class="btn-secondary">Load Sample</button>
+                    </div>
                 </div>
+
+                <div id="formErrorBanner" class="form-error-banner hidden" role="alert"></div>
 
                 <form id="predictionForm" class="form-body" novalidate>
                     <fieldset class="form-section">
@@ -93,9 +96,10 @@
                             <div class="field">
                                 <label for="Age">Age</label>
                                 <div class="input-group">
-                                    <input type="number" id="Age" name="Age" min="1" max="120" placeholder="54" required>
+                                    <input type="number" id="Age" name="Age" min="18" max="120" step="1" placeholder="54" required>
                                     <span class="unit">yrs</span>
                                 </div>
+                                <span class="field-hint">Range: 18–120 yrs</span>
                             </div>
 
                             <div class="field">
@@ -122,25 +126,28 @@
                             <div class="field">
                                 <label for="RestingBP">Resting BP</label>
                                 <div class="input-group">
-                                    <input type="number" id="RestingBP" name="RestingBP" min="50" max="250" placeholder="135" required>
+                                    <input type="number" id="RestingBP" name="RestingBP" min="60" max="250" step="1" placeholder="120" required>
                                     <span class="unit">mmHg</span>
                                 </div>
+                                <span class="field-hint">Normal: &lt; 120 mmHg</span>
                             </div>
 
                             <div class="field">
                                 <label for="Cholesterol">Cholesterol</label>
                                 <div class="input-group">
-                                    <input type="number" id="Cholesterol" name="Cholesterol" min="0" max="700" placeholder="245" required>
+                                    <input type="number" id="Cholesterol" name="Cholesterol" min="80" max="600" step="1" placeholder="200" required>
                                     <span class="unit">mg/dl</span>
                                 </div>
+                                <span class="field-hint">Desirable: &lt; 200 mg/dl</span>
                             </div>
 
                             <div class="field">
                                 <label for="MaxHR">Maximum Heart Rate</label>
                                 <div class="input-group">
-                                    <input type="number" id="MaxHR" name="MaxHR" min="40" max="230" placeholder="148" required>
+                                    <input type="number" id="MaxHR" name="MaxHR" min="50" max="220" step="1" placeholder="150" required>
                                     <span class="unit">bpm</span>
                                 </div>
+                                <span class="field-hint">Range: 50–220 bpm</span>
                             </div>
                         </div>
                     </fieldset>
@@ -178,9 +185,10 @@
                             <div class="field">
                                 <label for="Oldpeak">ST Depression (Oldpeak)</label>
                                 <div class="input-group">
-                                    <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="-3.0" max="10.0" placeholder="1.5" required>
+                                    <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="0" max="10" placeholder="0.0" required>
                                     <span class="unit">mm</span>
                                 </div>
+                                <span class="field-hint">Normal: 0–1.0 mm</span>
                             </div>
 
                             <div class="field">
@@ -195,7 +203,8 @@
                     </fieldset>
 
                     <button type="submit" id="submitBtn" class="btn-primary">
-                        Run Diagnostic Assessment
+                        <span class="btn-spinner hidden" id="submitSpinner" aria-hidden="true"></span>
+                        <span id="submitBtnText">Run Diagnostic Assessment</span>
                     </button>
                 </form>
             </section>
@@ -238,12 +247,17 @@
                         <div class="score-bar-track">
                             <div class="score-bar-fill" id="scoreBarFill"></div>
                         </div>
+                        <div class="threshold-legend">
+                            <span>Low &lt; 30%</span>
+                            <span>Moderate 30–70%</span>
+                            <span>High &ge; 70%</span>
+                        </div>
                     </div>
 
                     <div class="drivers-section" id="explainBox">
                         <div class="drivers-header">
                             <h4>Key Contributing Factors</h4>
-                            <span class="drivers-sub">vs. baseline</span>
+                            <span class="drivers-sub" id="driversSub">vs. baseline</span>
                         </div>
                         <div id="riskFactorsList" class="risk-factors-list"></div>
                     </div>
