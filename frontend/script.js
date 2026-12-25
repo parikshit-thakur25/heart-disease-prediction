@@ -319,8 +319,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
                 <div class="factor-row">
                     <div class="factor-meta">
-                        <span class="factor-name">${f.label} <small>(${f.value})</small></span>
-                        <span class="factor-impact ${isPos ? 'pos' : 'neg'}">${sign}${f.impact}%</span>
+                        <span class="factor-name">${f.label} <span class="factor-val">${f.value}</span></span>
+                        <span class="factor-impact ${isPos ? 'pos' : 'neg'}">${sign}${f.impact} pp</span>
                     </div>
                     <div class="factor-bar-bg">
                         <div class="factor-bar-fill ${isPos ? 'pos' : 'neg'}" style="transform: scaleX(${scale.toFixed(3)})"></div>

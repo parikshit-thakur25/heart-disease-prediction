@@ -548,31 +548,21 @@ body {
 .workspace-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.85fr);
-    gap: 0;
-    align-items: stretch;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
+    gap: 20px;
+    align-items: start;
 }
 
 .panel {
-    background: transparent;
-    border: none;
-    border-radius: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
     padding: 20px 24px;
-    box-shadow: none;
-}
-
-.form-panel {
-    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
 }
 
 .results-panel {
     display: flex;
     flex-direction: column;
-    background: var(--bg-surface);
 }
 
 .panel-header {
@@ -842,13 +832,13 @@ body {
 .result-content {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
 }
 
 .score-header {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .score-kicker {
@@ -867,18 +857,21 @@ body {
 .score-val {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
-    font-size: 40px;
+    font-size: 36px;
     font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 1;
     color: var(--text-main);
 }
 
 .risk-pill {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 4px 10px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1.2;
 }
 
 .badge-high {
@@ -901,7 +894,8 @@ body {
 
 .score-bar-track {
     width: 100%;
-    height: 8px;
+    height: 6px;
+    margin-top: 2px;
     border-radius: 999px;
     background: var(--border);
     overflow: hidden;
@@ -917,22 +911,33 @@ body {
 }
 
 .threshold-legend {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
+}
+
+.threshold-legend span:nth-child(2) {
+    text-align: center;
+}
+
+.threshold-legend span:nth-child(3) {
+    text-align: right;
 }
 
 .drivers-section {
     border-top: 1px solid var(--border);
-    padding-top: 16px;
+    padding-top: 14px;
 }
 
 .drivers-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 10px;
 }
 
 .drivers-header h4 {
@@ -942,42 +947,53 @@ body {
 
 .drivers-sub {
     font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
+    white-space: nowrap;
 }
 
 .risk-factors-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .factor-row {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
 }
 
 .factor-meta {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
     font-size: 13px;
 }
 
 .factor-name {
     font-weight: 500;
+    color: var(--text-main);
+    min-width: 0;
 }
 
-.factor-name small {
+.factor-val {
     color: var(--text-muted);
     font-weight: 400;
-    margin-left: 4px;
+    font-size: 12px;
+    margin-left: 6px;
 }
 
 .factor-impact {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12px;
+    white-space: nowrap;
+    text-align: right;
+    flex-shrink: 0;
 }
 
 .factor-impact.pos {
@@ -1005,19 +1021,21 @@ body {
 
 .factor-bar-fill.pos {
     background: var(--risk-high);
-    opacity: 0.8;
+    opacity: 0.72;
 }
 
 .factor-bar-fill.neg {
     background: var(--risk-low);
-    opacity: 0.8;
+    opacity: 0.72;
 }
 
 .result-footnote {
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
-    font-size: 12px;
-    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
     line-height: 1.5;
 }
 
