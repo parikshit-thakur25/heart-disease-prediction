@@ -46,8 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
         Age: { min: 18, max: 120, integer: true, label: 'Age' },
         RestingBP: { min: 60, max: 250, integer: false, label: 'Resting BP' },
         Cholesterol: { min: 80, max: 600, integer: false, label: 'Cholesterol' },
-        MaxHR: { min: 50, max: 220, integer: true, label: 'Maximum Heart Rate' },
-        Oldpeak: { min: -2.0, max: 10.0, integer: false, label: 'ST Depression (Oldpeak)' },
+        MaxHR: { min: 50, max: 220, integer: true, label: 'Maximum heart rate' },
+        Oldpeak: { min: -2.0, max: 10.0, integer: false, label: 'ST depression (Oldpeak)' },
     };
 
     const PRESETS = {
@@ -65,9 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let coldStartTimer = null;
 
-    function showToast(message, type = 'success') {
+    function showToast(message) {
         const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
+        toast.className = 'toast';
         toast.textContent = message;
         toastContainer.appendChild(toast);
         setTimeout(() => toast.remove(), 3500);
@@ -145,12 +145,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const num = Number(raw);
             if (!Number.isFinite(num)) {
                 input.classList.add('input-invalid');
-                if (errEl) errEl.textContent = `Enter a valid number.`;
+                if (errEl) errEl.textContent = 'Enter a valid number.';
                 return false;
             }
             if (rule.integer && !Number.isInteger(num)) {
                 input.classList.add('input-invalid');
-                if (errEl) errEl.textContent = `Must be a whole number.`;
+                if (errEl) errEl.textContent = 'Must be a whole number.';
                 return false;
             }
             if (num < rule.min || num > rule.max) {
@@ -332,73 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
     }
 
-    function initNetworkBackground() {
-        const canvas = document.getElementById('bgNetworkCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        let width = 0;
-        let height = 0;
-        const NODE_COUNT = 52;
-        const MAX_DIST = 145;
-        const nodes = [];
-
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        resize();
-        window.addEventListener('resize', resize);
-
-        for (let i = 0; i < NODE_COUNT; i++) {
-            nodes.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 0.45,
-                vy: (Math.random() - 0.5) * 0.45,
-                r: 1.4 + Math.random() * 1.4,
-            });
-        }
-
-        function tick() {
-            const isDark = htmlEl.getAttribute('data-theme') === 'dark';
-            ctx.clearRect(0, 0, width, height);
-
-            for (let i = 0; i < nodes.length; i++) {
-                const a = nodes[i];
-                a.x += a.vx;
-                a.y += a.vy;
-                if (a.x < 0 || a.x > width) a.vx *= -1;
-                if (a.y < 0 || a.y > height) a.vy *= -1;
-
-                ctx.fillStyle = isDark ? 'rgba(167, 139, 250, 0.55)' : 'rgba(67, 56, 202, 0.55)';
-                ctx.beginPath();
-                ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-                ctx.fill();
-
-                for (let j = i + 1; j < nodes.length; j++) {
-                    const b = nodes[j];
-                    const dx = a.x - b.x;
-                    const dy = a.y - b.y;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist < MAX_DIST) {
-                        const alpha = (1 - dist / MAX_DIST) * (isDark ? 0.28 : 0.32);
-                        ctx.strokeStyle = isDark
-                            ? `rgba(167, 139, 250, ${alpha.toFixed(3)})`
-                            : `rgba(67, 56, 202, ${alpha.toFixed(3)})`;
-                        ctx.lineWidth = isDark ? 1 : 1.15;
-                        ctx.beginPath();
-                        ctx.moveTo(a.x, a.y);
-                        ctx.lineTo(b.x, b.y);
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-    }
-
     setDiagnosticState('idle');
     warmupAndLoadModelInfo();
-    initNetworkBackground();
 });

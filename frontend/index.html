@@ -7,12 +7,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <canvas id="bgNetworkCanvas" class="bg-network-canvas" aria-hidden="true"></canvas>
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <div class="app-shell">
@@ -21,8 +20,8 @@
             <a href="#landing" class="brand" id="brandHomeLink">
                 <div class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M14 23.5C14 23.5 4 17.2 4 10.4C4 7.2 6.5 4.8 9.6 4.8C11.6 4.8 13.3 5.9 14 7.4C14.7 5.9 16.4 4.8 18.4 4.8C21.5 4.8 24 7.2 24 10.4C24 17.2 14 23.5 14 23.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M8.5 12.8H11.2L12.7 9.6L14.9 15.8L16.5 12.8H19.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 23.5C14 23.5 4 17.2 4 10.4C4 7.2 6.5 4.8 9.6 4.8C11.6 4.8 13.3 5.9 14 7.4C14.7 5.9 16.4 4.8 18.4 4.8C21.5 4.8 24 7.2 24 10.4C24 17.2 14 23.5 14 23.5Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M8.5 12.8H11.2L12.7 9.6L14.9 15.8L16.5 12.8H19.5" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
                 <span class="brand-name">CardioVision <span class="brand-accent">AI</span></span>
@@ -31,19 +30,20 @@
             <nav class="nav-actions" aria-label="Primary Navigation">
                 <button type="button" class="nav-link active" id="navOverviewBtn">Overview</button>
                 <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="Toggle dark or light theme">
-                    <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                    <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <span id="themeLabel">Light</span>
                 </button>
             </nav>
         </header>
 
-        <!-- Landing Page View -->
+        <!-- Overview / Landing View -->
         <section id="landingView" class="landing-view">
-            <div class="hero-card">
-                <h1 class="hero-title">Clinical Cardiovascular Risk Assessment, Simplified.</h1>
+            <div class="hero-block">
+                <p class="hero-eyebrow">Educational machine learning project</p>
+                <h1 class="hero-title">Cardiovascular risk stratification from 11 clinical biomarkers</h1>
                 <p class="hero-desc">
-                    Instant, calibrated heart disease risk scoring from 11 clinical biomarkers with per-patient feature attribution.
+                    Evaluate patient biomarkers with a calibrated Extra Trees pipeline and inspect per-patient Shapley risk drivers. Built for educational demonstration, not clinical diagnosis.
                 </p>
                 <div class="hero-cta-row">
                     <button type="button" id="launchConsoleBtn" class="btn-primary btn-hero">
@@ -54,34 +54,33 @@
                 <div class="hero-metrics">
                     <div class="metric-item">
                         <span class="metric-val" id="engineAccBadge">88.6%</span>
-                        <span class="metric-lbl">Test Accuracy</span>
+                        <span class="metric-lbl">Test accuracy</span>
                     </div>
                     <div class="metric-item">
                         <span class="metric-val" id="engineAucBadge">93.5%</span>
-                        <span class="metric-lbl">ROC-AUC Score</span>
+                        <span class="metric-lbl">ROC-AUC score</span>
                     </div>
                     <div class="metric-item">
                         <span class="metric-val" id="engineRecallBadge">91.2%</span>
-                        <span class="metric-lbl">Sensitivity (Recall)</span>
+                        <span class="metric-lbl">Sensitivity (recall)</span>
                     </div>
                     <div class="metric-item">
                         <span class="metric-val">11</span>
-                        <span class="metric-lbl">Clinical Biomarkers</span>
+                        <span class="metric-lbl">Clinical biomarkers</span>
                     </div>
                 </div>
 
-                <!-- ML Transparency Strip -->
                 <div class="ml-transparency">
                     <div class="ml-spec">
-                        <h4>Dataset &amp; Features</h4>
+                        <h2>Dataset &amp; preprocessing</h2>
                         <p>918 patient records, 80/20 stratified split, KNN imputation (k=5), and derived cardiac reserve features.</p>
                     </div>
                     <div class="ml-spec">
-                        <h4>Calibrated Extra Trees</h4>
-                        <p>Selected across 7 classifiers via 5-fold GridSearchCV with sigmoid probability calibration (0.0945 Brier).</p>
+                        <h2>Calibrated Extra Trees</h2>
+                        <p>Selected across 7 classifiers via 5-fold GridSearchCV with sigmoid probability calibration.</p>
                     </div>
                     <div class="ml-spec">
-                        <h4>Shapley Attribution</h4>
+                        <h2>Shapley attribution</h2>
                         <p>Additive per-patient risk drivers computed across all 11 parent biomarkers relative to population baseline.</p>
                     </div>
                 </div>
@@ -91,11 +90,11 @@
         <!-- Diagnostic Console View -->
         <main id="consoleView" class="workspace-grid hidden">
             <!-- Left: Patient Intake Form -->
-            <section class="panel form-panel">
+            <section class="panel form-panel" aria-label="Patient Clinical Intake">
                 <div class="panel-header">
                     <div>
-                        <h2>Patient Clinical Intake</h2>
-                        <p class="panel-sub">Enter 11 clinical biomarkers for calibrated risk stratification.</p>
+                        <h2>Patient clinical intake</h2>
+                        <p class="panel-sub">Enter 11 biomarkers to compute an educational risk estimate.</p>
                     </div>
                     <div class="header-btn-group">
                         <button type="button" id="lowRiskSampleBtn" class="btn-secondary">Low-Risk Sample</button>
@@ -106,7 +105,7 @@
 
                 <form id="predictionForm" class="form-body" novalidate>
                     <fieldset class="form-section">
-                        <legend>Demographics &amp; Glucose</legend>
+                        <legend>Demographics &amp; glucose</legend>
                         <div class="fields-grid">
                             <div class="field">
                                 <label for="Age">Age</label>
@@ -119,7 +118,7 @@
                             </div>
 
                             <div class="field">
-                                <label for="Sex">Biological Sex</label>
+                                <label for="Sex">Biological sex</label>
                                 <select id="Sex" name="Sex" required>
                                     <option value="M">Male (M)</option>
                                     <option value="F">Female (F)</option>
@@ -127,7 +126,7 @@
                             </div>
 
                             <div class="field">
-                                <label for="FastingBS">Fasting Blood Sugar</label>
+                                <label for="FastingBS">Fasting blood sugar</label>
                                 <select id="FastingBS" name="FastingBS" required>
                                     <option value="0">&le; 120 mg/dl (Normal)</option>
                                     <option value="1">&gt; 120 mg/dl (Elevated)</option>
@@ -137,7 +136,7 @@
                     </fieldset>
 
                     <fieldset class="form-section">
-                        <legend>Hemodynamics &amp; Cholesterol</legend>
+                        <legend>Hemodynamics &amp; cholesterol</legend>
                         <div class="fields-grid">
                             <div class="field">
                                 <label for="RestingBP">Resting BP</label>
@@ -160,7 +159,7 @@
                             </div>
 
                             <div class="field">
-                                <label for="MaxHR">Maximum Heart Rate</label>
+                                <label for="MaxHR">Maximum heart rate</label>
                                 <div class="input-group">
                                     <input type="number" id="MaxHR" name="MaxHR" min="50" max="220" step="1" placeholder="150" required>
                                     <span class="unit">bpm</span>
@@ -172,10 +171,10 @@
                     </fieldset>
 
                     <fieldset class="form-section">
-                        <legend>ECG &amp; Exercise Stress</legend>
+                        <legend>ECG &amp; exercise stress</legend>
                         <div class="fields-grid">
                             <div class="field">
-                                <label for="ChestPainType">Chest Pain Type</label>
+                                <label for="ChestPainType">Chest pain type</label>
                                 <select id="ChestPainType" name="ChestPainType" required>
                                     <option value="ASY">Asymptomatic (ASY)</option>
                                     <option value="NAP">Non-Anginal Pain (NAP)</option>
@@ -194,7 +193,7 @@
                             </div>
 
                             <div class="field">
-                                <label for="ExerciseAngina">Exercise Angina</label>
+                                <label for="ExerciseAngina">Exercise angina</label>
                                 <select id="ExerciseAngina" name="ExerciseAngina" required>
                                     <option value="N">No (N)</option>
                                     <option value="Y">Yes (Y)</option>
@@ -202,7 +201,7 @@
                             </div>
 
                             <div class="field">
-                                <label for="Oldpeak">ST Depression (Oldpeak)</label>
+                                <label for="Oldpeak">ST depression (Oldpeak)</label>
                                 <div class="input-group">
                                     <input type="number" id="Oldpeak" name="Oldpeak" step="0.1" min="-2.0" max="10.0" placeholder="0.0" required>
                                     <span class="unit">mm</span>
@@ -212,7 +211,7 @@
                             </div>
 
                             <div class="field">
-                                <label for="ST_Slope">ST Segment Slope</label>
+                                <label for="ST_Slope">ST segment slope</label>
                                 <select id="ST_Slope" name="ST_Slope" required>
                                     <option value="Flat">Flat</option>
                                     <option value="Up">Upsloping (Up)</option>
@@ -229,37 +228,37 @@
                 </form>
             </section>
 
-            <!-- Right: Diagnostic Output (Mutually Exclusive States) -->
-            <section class="panel results-panel" id="resultsPanel">
+            <!-- Right: Diagnostic Output (Primary Visual Focus, Mutually Exclusive States) -->
+            <section class="panel results-panel" id="resultsPanel" aria-label="Diagnostic Output">
                 <div class="panel-header">
                     <div>
-                        <h2>Diagnostic Output</h2>
-                        <p class="panel-sub">Calibrated probability &amp; risk drivers</p>
+                        <h2>Diagnostic output</h2>
+                        <p class="panel-sub">Calibrated risk estimate &amp; key contributing factors</p>
                     </div>
                 </div>
 
                 <!-- State 1: Idle -->
                 <div id="stateIdle" class="empty-state">
                     <div class="empty-icon" aria-hidden="true">
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
                         </svg>
                     </div>
-                    <h3>Awaiting Patient Data</h3>
-                    <p>Enter the clinical biomarkers on the left and click <strong>Run Diagnostic Assessment</strong>.</p>
+                    <h3>Awaiting patient data</h3>
+                    <p>Enter the clinical biomarkers on the left or choose a sample preset, then select Run Diagnostic Assessment.</p>
                 </div>
 
                 <!-- State 2: Loading -->
                 <div id="stateLoading" class="empty-state hidden">
-                    <div class="spinner"></div>
-                    <h3>Evaluating Biomarkers</h3>
+                    <div class="spinner" aria-hidden="true"></div>
+                    <h3>Evaluating biomarkers</h3>
                     <p id="loadingSubtext">Running calibrated model inference...</p>
                 </div>
 
                 <!-- State 3: Error -->
                 <div id="stateError" class="empty-state hidden" role="alert">
                     <div class="error-card">
-                        <h3>Assessment Failed</h3>
+                        <h3>Assessment failed</h3>
                         <p id="errorCardMessage">An unexpected error occurred.</p>
                         <button type="button" id="retryAssessmentBtn" class="btn-secondary">Retry Assessment</button>
                     </div>
@@ -268,12 +267,12 @@
                 <!-- State 4: Success -->
                 <div id="stateSuccess" class="result-content hidden">
                     <div class="score-header">
-                        <span class="score-kicker">Estimated Cardiac Risk</span>
+                        <span class="score-kicker">Estimated cardiac risk</span>
                         <div class="score-number-row">
                             <span class="score-val" id="gaugePercentage">0%</span>
                             <span class="risk-pill" id="riskBadge">--</span>
                         </div>
-                        <div class="score-bar-track">
+                        <div class="score-bar-track" aria-hidden="true">
                             <div class="score-bar-fill" id="scoreBarFill"></div>
                         </div>
                         <div class="threshold-legend">
@@ -285,14 +284,14 @@
 
                     <div class="drivers-section" id="explainBox">
                         <div class="drivers-header">
-                            <h4>Key Contributing Factors</h4>
+                            <h4>Key contributing factors</h4>
                             <span class="drivers-sub" id="driversSub">vs. baseline</span>
                         </div>
                         <div id="riskFactorsList" class="risk-factors-list"></div>
                     </div>
 
                     <p class="result-footnote">
-                        For educational demonstration only; not a clinical diagnosis.
+                        Educational ML estimate only — not a clinically validated diagnostic tool or medical diagnosis.
                     </p>
                 </div>
             </section>
