@@ -181,7 +181,7 @@ body {
 
 .nav-link.active {
     color: var(--accent-text);
-    background-color: var(--accent-soft);
+    background-color: transparent;
 }
 
 .theme-toggle {
