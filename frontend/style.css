@@ -547,7 +547,7 @@ body {
 /* Console Workspace */
 .workspace-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.85fr);
     gap: 0;
     align-items: stretch;
     background: var(--bg-surface);
@@ -561,7 +561,7 @@ body {
     background: transparent;
     border: none;
     border-radius: 0;
-    padding: 24px;
+    padding: 20px 24px;
     box-shadow: none;
 }
 
@@ -572,7 +572,7 @@ body {
 .results-panel {
     display: flex;
     flex-direction: column;
-    background: var(--bg-subtle);
+    background: var(--bg-surface);
 }
 
 .panel-header {
@@ -668,13 +668,13 @@ body {
 .form-body {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
 }
 
 .form-section {
     border: none;
     border-top: 1px solid var(--border);
-    padding: 16px 0 0;
+    padding: 14px 0 0;
     background: transparent;
 }
 
@@ -687,14 +687,14 @@ body {
     font-size: 13px;
     font-weight: 600;
     color: var(--accent-text);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     padding: 0;
 }
 
 .fields-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 14px;
 }
 
 .field {
@@ -1054,6 +1054,10 @@ body {
     .workspace-grid,
     .ml-transparency {
         grid-template-columns: 1fr;
+    }
+
+    .fields-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .pipeline-visual {

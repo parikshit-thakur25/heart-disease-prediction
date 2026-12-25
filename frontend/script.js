@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Two-Tier Sample Presets
-    function applyPreset(presetKey, label) {
+    function applyPreset(presetKey) {
         const sample = PRESETS[presetKey];
         Object.keys(sample).forEach((key) => {
             const input = document.getElementById(key);
@@ -186,17 +186,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         clearAllFieldErrors();
         setDiagnosticState('idle');
-        showToast(`Loaded ${label} profile.`);
     }
 
-    lowRiskSampleBtn.addEventListener('click', () => applyPreset('low', 'Low-Risk Sample'));
-    highRiskSampleBtn.addEventListener('click', () => applyPreset('high', 'High-Risk Sample'));
+    lowRiskSampleBtn.addEventListener('click', () => applyPreset('low'));
+    highRiskSampleBtn.addEventListener('click', () => applyPreset('high'));
 
     resetFormBtn.addEventListener('click', () => {
         form.reset();
         clearAllFieldErrors();
         setDiagnosticState('idle');
-        showToast('Form cleared.');
     });
 
     // Pre-warm Render container & load live model metrics
