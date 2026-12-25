@@ -289,9 +289,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setDiagnosticState('success');
 
-        scoreBarFill.style.width = '0%';
+        scoreBarFill.style.transform = 'scaleX(0)';
         setTimeout(() => {
-            scoreBarFill.style.width = `${probPct}%`;
+            scoreBarFill.style.transform = `scaleX(${Math.max(0, Math.min(1, prob))})`;
         }, 50);
 
         riskBadge.className = 'risk-pill';
@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
         riskFactorsList.innerHTML = factors.map((f) => {
             const isPos = f.impact >= 0;
             const sign = isPos ? '+' : '';
-            const widthPct = Math.min(100, Math.round((Math.abs(f.impact) / maxImpact) * 100));
+            const scale = Math.min(1, Math.abs(f.impact) / maxImpact);
             return `
                 <div class="factor-row">
                     <div class="factor-meta">
@@ -325,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="factor-impact ${isPos ? 'pos' : 'neg'}">${sign}${f.impact}%</span>
                     </div>
                     <div class="factor-bar-bg">
-                        <div class="factor-bar-fill ${isPos ? 'pos' : 'neg'}" style="width: ${widthPct}%"></div>
+                        <div class="factor-bar-fill ${isPos ? 'pos' : 'neg'}" style="transform: scaleX(${scale.toFixed(3)})"></div>
                     </div>
                 </div>
             `;
