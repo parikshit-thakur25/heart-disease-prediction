@@ -312,22 +312,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const factors = (data.risk_factors || []).slice(0, 5);
         const maxImpact = Math.max(...factors.map((f) => Math.abs(f.impact)), 1);
-        riskFactorsList.innerHTML = factors.map((f) => {
+        riskFactorsList.replaceChildren();
+        factors.forEach((f) => {
             const isPos = f.impact >= 0;
             const sign = isPos ? '+' : '';
             const scale = Math.min(1, Math.abs(f.impact) / maxImpact);
-            return `
-                <div class="factor-row">
-                    <div class="factor-meta">
-                        <span class="factor-name">${f.label} <span class="factor-val">${f.value}</span></span>
-                        <span class="factor-impact ${isPos ? 'pos' : 'neg'}">${sign}${f.impact} pp</span>
-                    </div>
-                    <div class="factor-bar-bg">
-                        <div class="factor-bar-fill ${isPos ? 'pos' : 'neg'}" style="transform: scaleX(${scale.toFixed(3)})"></div>
-                    </div>
-                </div>
-            `;
-        }).join('');
+
+            const row = document.createElement('div');
+            row.className = 'factor-row';
+
+            const meta = document.createElement('div');
+            meta.className = 'factor-meta';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'factor-name';
+            nameSpan.textContent = `${f.label} `;
+
+            const valSpan = document.createElement('span');
+            valSpan.className = 'factor-val';
+            valSpan.textContent = String(f.value ?? '');
+            nameSpan.appendChild(valSpan);
+
+            const impactSpan = document.createElement('span');
+            impactSpan.className = `factor-impact ${isPos ? 'pos' : 'neg'}`;
+            impactSpan.textContent = `${sign}${f.impact} pp`;
+
+            meta.appendChild(nameSpan);
+            meta.appendChild(impactSpan);
+
+            const barBg = document.createElement('div');
+            barBg.className = 'factor-bar-bg';
+
+            const barFill = document.createElement('div');
+            barFill.className = `factor-bar-fill ${isPos ? 'pos' : 'neg'}`;
+            barFill.style.transform = `scaleX(${scale.toFixed(3)})`;
+            barBg.appendChild(barFill);
+
+            row.appendChild(meta);
+            row.appendChild(barBg);
+            riskFactorsList.appendChild(row);
+        });
     }
 
     setDiagnosticState('idle');

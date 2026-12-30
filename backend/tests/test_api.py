@@ -122,3 +122,42 @@ def test_invalid_prediction_physiological_bounds_and_category(client):
     assert 'Sex' in data['fields']
     assert 'RestingBP' in data['fields']
     assert 'Cholesterol' in data['fields']
+
+
+def test_security_headers_present(client):
+    response = client.get('/health')
+    assert response.status_code == 200
+    assert response.headers.get('X-Content-Type-Options') == 'nosniff'
+    assert response.headers.get('X-Frame-Options') == 'DENY'
+    assert response.headers.get('Referrer-Policy') == 'strict-origin-when-cross-origin'
+    assert 'Content-Security-Policy' in response.headers
+
+
+def test_rejects_nan_inf_and_non_primitive_categorical(client):
+    payload = {
+        "Age": 54,
+        "Sex": {"bad": "object"},
+        "ChestPainType": "ASY",
+        "RestingBP": "NaN",
+        "Cholesterol": "Infinity",
+        "FastingBS": 0,
+        "RestingECG": "Normal",
+        "MaxHR": 150,
+        "ExerciseAngina": "N",
+        "Oldpeak": 1.5,
+        "ST_Slope": "Flat"
+    }
+    response = client.post('/api/predict', data=json.dumps(payload), content_type='application/json')
+    assert response.status_code == 422
+    data = json.loads(response.data)
+    assert 'Sex' in data['fields']
+    assert 'RestingBP' in data['fields']
+    assert 'Cholesterol' in data['fields']
+
+
+def test_rejects_oversized_payload(client):
+    oversized = json.dumps({"Age": 54, "padding": "A" * (20 * 1024)})
+    response = client.post('/api/predict', data=oversized, content_type='application/json')
+    assert response.status_code == 413
+    data = json.loads(response.data)
+    assert data['error'] == 'Payload too large'
