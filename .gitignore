@@ -21,3 +21,8 @@ __pycache__/
 
 # Environment files
 .env
+
+
+# Private local project tracker & agent rule
+TRACKER.md
+.agents/rules/tracker.md
