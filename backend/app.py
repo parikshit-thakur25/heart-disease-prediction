@@ -18,6 +18,7 @@ app = Flask(__name__, static_folder='../frontend', template_folder='../frontend'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024  # 16 KB limit for 11-field JSON payloads
 
 default_origins = [
+    "https://cardiovisionai.parikshit07.tech",
     "https://heart-disease-prediction-f37g.onrender.com",
     "http://127.0.0.1:5000",
     "http://localhost:5000",
