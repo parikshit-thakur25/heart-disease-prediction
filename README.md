@@ -2,7 +2,7 @@
 
 A complete, production-ready Machine Learning and Full-Stack Web Application for predicting heart disease risk based on clinical patient features. Built using **Python, scikit-learn, Flask, HTML5, CSS3, and JavaScript**.
 
-[![Live Application](https://img.shields.io/badge/Live_Demo-Render-10b981?style=for-the-badge&logo=render&logoColor=white)](https://heart-disease-prediction-f37g.onrender.com)
+[![Live Application](https://img.shields.io/badge/Live_Demo-Render-10b981?style=for-the-badge&logo=render&logoColor=white)](https://cardiovisionai.parikshit07.tech)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/parikshit-thakur25/heart-disease-prediction)
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-v1.3+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
@@ -12,7 +12,7 @@ A complete, production-ready Machine Learning and Full-Stack Web Application for
 
 ## 🌐 Live Demo & Repository
 
-- 🔗 **Live Web Application**: [https://heart-disease-prediction-f37g.onrender.com](https://heart-disease-prediction-f37g.onrender.com)
+- 🔗 **Live Web Application**: [https://cardiovisionai.parikshit07.tech](https://cardiovisionai.parikshit07.tech)
 - 📂 **GitHub Source Code**: [https://github.com/parikshit-thakur25/heart-disease-prediction](https://github.com/parikshit-thakur25/heart-disease-prediction)
 
 ![CardioVision AI Interface](docs/cardiovision-ui.png)
